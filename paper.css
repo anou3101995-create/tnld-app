@@ -82,6 +82,19 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
 .tnld-paper table.p-lines td.p-label { width: 34%; font-weight: 700; }
 .tnld-paper table.p-lines td.p-value { border-bottom: 1px dotted var(--paper-muted); }
 
+/* Landscape paper (HO register). Add class p-landscape next to tnld-paper. */
+.tnld-paper.p-landscape {
+  width: 297mm;
+  min-height: 210mm;
+  page: land;
+  padding: 12mm 12mm 14mm;
+}
+
+@page land {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
 /* Toolbar above the paper */
 .paper-bar {
   display: flex;
@@ -142,6 +155,8 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
     padding: 0;
     border: 0;
   }
+
+  .tnld-paper.p-landscape { width: 277mm; }
 
   .paper-bar, .paper-print, .tnld-paper .p-noprint { display: none !important; }
 
