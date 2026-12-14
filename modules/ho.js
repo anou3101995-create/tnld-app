@@ -1,339 +1,52 @@
-﻿/* HO monthly report module (round 17, L5-adjacent).
- * The HO paper layout is not verified: this renders the monthly summary structure the Owner asked
- * for (one row per loading point) and says so on the sheet. Document on the left, entry on the right. */
+/* HO monthly summary with the original monthly delivery register (round 18, lane L4). */
 (function (global) {
   'use strict';
-
-  var POINTS = ['NP', 'PTP', 'PWP', 'PRW', 'UCS', 'DSW', 'PAKSAN', 'PTTKm28'];
-  var NF = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-  var styleDone = false;
-
-  function fmt(n) { return n === null || n === undefined || isNaN(n) ? '—' : NF.format(n); }
-  function num(v) {
-    if (v === null || v === undefined) return null;
-    var s = String(v).replace(/,/g, '').trim();
-    if (!s) return null;
-    var n = Number(s);
-    return isFinite(n) ? n : null;
+  var POINTS=['NP','PTP','PWP','PRW','UCS','DSW','PAKSAN','PTTKm28'];
+  var LOCATIONS=['TNLD','THKD','SVKD','PKSD','PVOIL LAO Head Office','OTHER______'];
+  var NF=new Intl.NumberFormat('en-US',{maximumFractionDigits:2}),styleDone=false;
+  function fmt(n){return n===null||n===undefined||!isFinite(n)?'—':NF.format(n)}
+  function num(v){if(v===null||v===undefined||String(v).trim()==='')return null;var n=Number(String(v).replace(/[\s,]/g,''));return isFinite(n)?n:null}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;return e}
+  function style(){if(styleDone||document.getElementById('mod-ho-style'))return;styleDone=true;var s=document.createElement('style');s.id='mod-ho-style';s.textContent=[
+    '.mod-ho{color:#1f2937;font-size:15px}.mod-ho .ho-head,.mod-ho .ho-panel,.mod-ho .ho-summary,.mod-ho .ho-list-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:14px}',
+    '.mod-ho h2{font-size:18px;margin:0 0 8px}.mod-ho h3{font-size:15px;margin:12px 0 6px}.mod-ho .ho-sub{color:#667085;font-size:13px}',
+    '.mod-ho .ho-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr);gap:16px;align-items:start}.mod-ho .ho-paper-area,.mod-ho .ho-form-area{min-width:0}',
+    '.mod-ho .tnld-paper{font-family:var(--font-doc);font-size:9pt;line-height:1.27;width:100%;min-height:0}.mod-ho .tnld-paper .ho-code{text-align:right;margin:0 0 1mm;font-size:9pt}.mod-ho .tnld-paper .ho-company{font-size:11pt;font-weight:700;text-align:center;line-height:1.25}.mod-ho .tnld-paper .ho-title{text-align:center;font-size:11pt;font-weight:700;margin:0 0 3mm}',
+    '.mod-ho .tnld-paper .ho-people{display:grid;grid-template-columns:1fr 1fr;gap:2mm 7mm;margin-bottom:2mm}.mod-ho .tnld-paper .ho-person{min-width:0}.mod-ho .tnld-paper .ho-person-line{display:flex;gap:2mm;align-items:baseline;white-space:nowrap}.mod-ho .tnld-paper .ho-value{display:inline-block;border-bottom:1px dotted #374151;min-width:18mm;flex:1;min-height:1.25em}',
+    '.mod-ho .tnld-paper .ho-location{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:1mm;white-space:normal;font-size:7.2pt;margin:1mm 0 2mm}.mod-ho .tnld-paper .ho-location span{display:inline-flex;align-items:center;gap:.7mm}.mod-ho .tnld-paper .ho-location i{font-style:normal;border:1px solid #111;width:3mm;height:3mm;display:inline-grid;place-items:center;font-size:7pt;line-height:1}.mod-ho .tnld-paper .ho-note{margin:2mm 0 2.5mm;font-size:8pt}',
+    '.mod-ho .tnld-paper table.p-grid{table-layout:fixed;font-size:7.5pt}.mod-ho .tnld-paper table.p-grid th,.mod-ho .tnld-paper table.p-grid td{padding:1mm .8mm;height:7mm;overflow-wrap:anywhere}.mod-ho .tnld-paper table.p-grid th:nth-child(1){width:5%}.mod-ho .tnld-paper table.p-grid th:nth-child(2){width:12%}.mod-ho .tnld-paper table.p-grid th:nth-child(3){width:10%}.mod-ho .tnld-paper table.p-grid th:nth-child(4){width:22%}.mod-ho .tnld-paper table.p-grid th:nth-child(5){width:12%}.mod-ho .tnld-paper table.p-grid th:nth-child(6){width:10%}.mod-ho .tnld-paper table.p-grid th:nth-child(7){width:8%}.mod-ho .tnld-paper table.p-grid th:nth-child(8){width:10%}.mod-ho .tnld-paper table.p-grid th:nth-child(9){width:11%}',
+    '.mod-ho .tnld-paper .ho-signatures{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:4mm;font-size:8pt}.mod-ho .tnld-paper .ho-sign-title{display:flex;align-items:end;gap:2mm;white-space:nowrap}.mod-ho .tnld-paper .ho-dots{border-bottom:1px dotted #374151;flex:1;height:5mm}.mod-ho .tnld-paper .ho-sign-row{margin-top:2mm;display:flex;justify-content:space-between;gap:4mm}',
+    '.mod-ho .paper-bar{width:auto;margin:0 0 8px}.mod-ho .paper-print{font:inherit}.mod-ho .ho-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.mod-ho .ho-f{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;color:#667085}.mod-ho .ho-f input{font:inherit;font-size:14px;color:#1f2937;padding:7px 8px;border:1px solid #d1d5db;border-radius:7px;min-width:0;width:100%;background:#fff}',
+    '.mod-ho .ho-input-table{width:100%;border-collapse:collapse;font-size:12px}.mod-ho .ho-input-table th,.mod-ho .ho-input-table td{padding:4px;border-bottom:1px solid #e5e7eb;text-align:left}.mod-ho .ho-input-table input{width:100%;min-width:45px;padding:5px;border:1px solid #d1d5db;border-radius:5px;font:inherit}.mod-ho .ho-scroll{overflow-x:auto}.mod-ho .ho-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mod-ho .ho-btn{font:inherit;border:1px solid #d1d5db;background:white;border-radius:8px;padding:8px 13px;cursor:pointer}.mod-ho .ho-btn.primary{background:#0f766e;border-color:#0f766e;color:white;font-weight:700}.mod-ho .ho-loc-input{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:12px}.mod-ho .ho-loc-input label{white-space:nowrap}',
+    '.mod-ho .ho-list{list-style:none;margin:8px 0 0;padding:0}.mod-ho .ho-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #e5e7eb;padding:8px 0}.mod-ho .ho-list small{display:block;color:#667085}.mod-ho .ho-summary table{width:100%;border-collapse:collapse;font-size:13px}.mod-ho .ho-summary th,.mod-ho .ho-summary td{padding:7px 8px;text-align:right;border-bottom:1px solid #e5e7eb}.mod-ho .ho-summary th:first-child,.mod-ho .ho-summary td:first-child{text-align:left}',
+    '@media(max-width:900px){.mod-ho .ho-layout{grid-template-columns:1fr}.mod-ho .ho-form-area{grid-row:2}.mod-ho .ho-paper-area{grid-row:1}.mod-ho .tnld-paper.p-landscape{width:100%;min-height:0}}@media(max-width:600px){.mod-ho .tnld-paper.p-landscape{width:100%;min-height:0;padding:10px 7px;font-size:7pt}.mod-ho .tnld-paper .ho-location{font-size:5.2pt;gap:0;flex-wrap:wrap;white-space:normal;justify-content:flex-start}.mod-ho .tnld-paper .ho-person-line{gap:1mm;font-size:6.4pt;white-space:normal}.mod-ho .tnld-paper table.p-grid{font-size:5.2pt}.mod-ho .tnld-paper table.p-grid th,.mod-ho .tnld-paper table.p-grid td{padding:1px;height:20px}.mod-ho .tnld-paper .ho-note{font-size:6pt}.mod-ho .ho-form-grid{grid-template-columns:1fr}}',
+    '@media print{@page{size:A4 landscape;margin:10mm}body *{visibility:hidden!important}.mod-ho .tnld-paper,.mod-ho .tnld-paper *{visibility:visible!important}.mod-ho .tnld-paper{position:absolute!important;left:0!important;top:0!important;width:277mm!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}.mod-ho .paper-bar,.mod-ho .ho-form-area,.mod-ho .ho-head,.mod-ho .ho-summary,.mod-ho .ho-list-card{display:none!important}.mod-ho .ho-layout{display:block!important}.mod-ho .tnld-paper table.p-grid th{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
+  ].join('\n');document.head.appendChild(s)}
+  function emptyRows(){var a=[];for(var i=0;i<10;i++)a.push({sender:'',sentDate:'',details:'',receiver:'',receivedDate:'',checked:'',returnedDate:'',note:''});return a}
+  function blank(){return{month:'',date:'',senderName:'MR. Anousith LATTANAVONG',senderDept:'DTM',senderPosition:'DTM/111',senderLocation:'',receiverName:'Dethsanti',receiverDept:'LSM',receiverPosition:'DLSM',receiverLocation:'',registerRows:emptyRows(),rows:POINTS.map(function(p){return{point:p,trips:'',qty30:'',qty15:'',lossAmb:'',loss30:''}})}}
+  function normalize(doc){var d=Object.assign(blank(),doc||{});d.rows=POINTS.map(function(p,i){return Object.assign({point:p,trips:'',qty30:'',qty15:'',lossAmb:'',loss30:''},(doc&&doc.rows&&doc.rows[i])||{})});d.registerRows=emptyRows().map(function(r,i){return Object.assign(r,(doc&&doc.registerRows&&doc.registerRows[i])||{})});return d}
+  function docTotals(d){var t={trips:0,q30:0,q15:0,la:0,l30:0},has={trips:false,q30:false,q15:false,la:false,l30:false};d.rows.forEach(function(r){[['trips','trips'],['qty30','q30'],['qty15','q15'],['lossAmb','la'],['loss30','l30']].forEach(function(pair){var n=num(r[pair[0]]);if(n!==null){t[pair[1]]+=n;has[pair[1]]=true}})});Object.keys(t).forEach(function(k){if(!has[k])t[k]=null});return t}
+  function codeDate(v){if(!v)return'';var m=String(v).trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);if(m)return('0'+m[1]).slice(-2)+'.'+('0'+m[2]).slice(-2)+'.'+m[3];m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'.'+m[2]+'.'+m[1]:''}
+  function isoDate(v){var m=String(v||'').trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):(/^(\d{4})-(\d{2})-(\d{2})$/.test(String(v||''))?String(v):'')}
+  function mount(root){if(!global.TNLDStore){root.textContent='';root.appendChild(el('p',null,'ບໍ່ພົບບ່ອນເກັບຂໍ້ມູນ (TNLDStore)'));return}style();root.classList.add('mod-ho');root.textContent='';var state={doc:blank(),editingId:null};
+    var head=el('div','ho-head');head.appendChild(el('h2',null,'HO ລາຍເດືອນ'));head.appendChild(el('p','ho-sub','ທະບຽນການນໍາສົ່ງເອກະສານ ແລະ ສະຫຼຸບລາຍເດືອນ.'));root.appendChild(head);
+    var layout=el('div','ho-layout'),paperArea=el('div','ho-paper-area'),formArea=el('div','ho-form-area');layout.appendChild(paperArea);layout.appendChild(formArea);root.appendChild(layout);
+    var bar=el('div','paper-bar');bar.appendChild(el('span','paper-hint','A4 · ແນວນອນ'));var print=el('button','paper-print','ພິມເອກະສານ');print.type='button';print.addEventListener('click',function(){global.print()});bar.appendChild(print);paperArea.appendChild(bar);var paper=el('div','tnld-paper p-landscape');paperArea.appendChild(paper);var panel=el('div','ho-panel');formArea.appendChild(panel);
+    function field(parent,label,key,type){var l=el('label','ho-f');l.appendChild(el('span',null,label));var x=el('input');x.type=type||'text';x.value=state.doc[key]||'';x.addEventListener('input',function(){state.doc[key]=x.value;renderPaper()});l.appendChild(x);parent.appendChild(l)}
+    function setForm(){panel.textContent='';panel.appendChild(el('h2',null,'ກອກທະບຽນເອກະສານ'));var grid=el('div','ho-form-grid');panel.appendChild(grid);field(grid,'ເດືອນສະຫຼຸບ (YYYY-MM)','month','month');field(grid,'ວັນທີເອກະສານ (d.m.yyyy)','date');field(grid,'ຊື່ຜູ້ສົ່ງ','senderName');field(grid,'ພະແນກ (ຜູ້ສົ່ງ)','senderDept');field(grid,'ຕຳແໜ່ງ (ຜູ້ສົ່ງ)','senderPosition');field(grid,'ຊື່ຜູ້ຮັບ','receiverName');field(grid,'ພະແນກ (ຜູ້ຮັບ)','receiverDept');field(grid,'ຕຳແໜ່ງ (ຜູ້ຮັບ)','receiverPosition');
+      [['senderLocation','ຜູ້ສົ່ງ'],['receiverLocation','ຜູ້ຮັບ']].forEach(function(pair){var box=el('fieldset');box.style.border='0';box.style.padding='0';box.style.margin='8px 0';box.appendChild(el('legend',null,'ສະຖານທີ່ ('+pair[1]+')'));var opts=el('div','ho-loc-input');LOCATIONS.forEach(function(loc){var lab=el('label'),chk=el('input');chk.type='radio';chk.name=pair[0];chk.checked=state.doc[pair[0]]===loc;chk.addEventListener('change',function(){state.doc[pair[0]]=loc;renderPaper()});lab.appendChild(chk);lab.appendChild(document.createTextNode(loc));opts.appendChild(lab)});box.appendChild(opts);panel.appendChild(box)});
+      panel.appendChild(el('h3',null,'ລາຍການສົ່ງ (10 ແຖວ)'));var sc=el('div','ho-scroll'),tb=el('table','ho-input-table'),hr=el('tr');['ຜູ້ສົ່ງ','ວັນທີ່ສົ່ງ','ລາຍລະອຽດ','ຜູ້ຮັບ','ວັນທີຮັບ','ກວດສອບ','ວັນທີສົ່ງກັບ','ໝາຍເຫດ'].forEach(function(x){hr.appendChild(el('th',null,x))});tb.appendChild(hr);
+      state.doc.registerRows.forEach(function(r,i){var tr=el('tr');['sender','sentDate','details','receiver','receivedDate','checked','returnedDate','note'].forEach(function(k){var td=el('td'),x=el('input');x.type='text';x.setAttribute('aria-label',(i+1)+' '+k);x.value=r[k]||'';x.addEventListener('input',function(){r[k]=x.value;renderPaper()});td.appendChild(x);tr.appendChild(td)});tb.appendChild(tr)});sc.appendChild(tb);panel.appendChild(sc);
+      panel.appendChild(el('h3',null,'ສະຫຼຸບ HO ລາຍເດືອນ'));var sm=el('table','ho-input-table'),sh=el('tr');['ຈຸດ','ຖ້ຽວ','ລິດ 30°C','ລິດ 15°C','loss amb','loss 30°C'].forEach(function(x){sh.appendChild(el('th',null,x))});sm.appendChild(sh);
+      state.doc.rows.forEach(function(r){var tr=el('tr');tr.appendChild(el('td',null,r.point));['trips','qty30','qty15','lossAmb','loss30'].forEach(function(k){var td=el('td'),x=el('input');x.type='text';x.inputMode='decimal';x.value=r[k]||'';x.addEventListener('input',function(){r[k]=x.value;renderSummary()});td.appendChild(x);tr.appendChild(td)});sm.appendChild(tr)});panel.appendChild(sm);
+      var acts=el('div','ho-actions'),save=el('button','ho-btn primary',state.editingId?'ບັນທຶກການແກ້':'ບັນທຶກເອກະສານ');save.type='button';save.addEventListener('click',function(){var d=JSON.parse(JSON.stringify(state.doc)),t=docTotals(d);d.id=state.editingId||undefined;d.docNo=d.month;d.dateISO=isoDate(d.date)||(d.month?d.month+'-01':'');d.depot='HO';d.litres30=t.q30;d.litres15=t.q15;d.lossGain=t.la;d.kindLabel='HO';global.TNLDStore.save('ho',d);state.editingId=null;drawList();setForm();renderPaper();renderSummary()});var reset=el('button','ho-btn','ລ້າງຟອມ');reset.type='button';reset.addEventListener('click',function(){state.doc=blank();state.editingId=null;setForm();renderPaper();renderSummary()});acts.appendChild(save);acts.appendChild(reset);panel.appendChild(acts)}
+    function locationLine(key){var row=el('div','ho-person-line');row.appendChild(el('span',null,'ສະຖານທີ່:'));LOCATIONS.forEach(function(loc){var sp=el('span'),mark=el('i',null,state.doc[key]===loc?'✓':'');sp.appendChild(mark);sp.appendChild(document.createTextNode(loc));row.appendChild(sp)});row.className+=' ho-location';return row}
+    function person(title,nk,dk,pk,lk){var b=el('div','ho-person'),r=el('div','ho-person-line');r.appendChild(el('b',null,title));r.appendChild(el('span','ho-value',state.doc[nk]||''));b.appendChild(r);r=el('div','ho-person-line');r.appendChild(document.createTextNode('ພະແນກ:'));r.appendChild(el('span','ho-value',state.doc[dk]||''));r.appendChild(document.createTextNode('ຕຳແໜ່ງ:'));r.appendChild(el('span','ho-value',state.doc[pk]||''));b.appendChild(r);b.appendChild(locationLine(lk));return b}
+    function renderPaper(){paper.textContent='';var d=state.doc,cd=codeDate(d.date);paper.appendChild(el('div','ho-code',cd?'TNLD-'+cd:''));paper.appendChild(el('div','ho-company','ບໍລິສັດເປໂຕຫວຽດນາມ ອອຍ ຈໍາກັດ'));paper.appendChild(el('div','ho-title','ບັນທຶກການນໍາສົ່ງເອກະສານ'));var ps=el('div','ho-people');ps.appendChild(person('ລາຍລະອຽງດຜູ້ສົ່ງ','senderName','senderDept','senderPosition','senderLocation'));ps.appendChild(person('ລາຍລະອງດຜູ້ຮັບ','receiverName','receiverDept','receiverPosition','receiverLocation'));paper.appendChild(ps);paper.appendChild(el('div','ho-note','ໝາຍເຫດ:   ຫຼັງຈາກຮັບເອກກະສານຮຽບຮ້ອຍແລ້ວ ຜູ້ຮັບຕ້ອງໄດ້ເຊັນຮັບ ແລະ ສົງໜັງສືນີກັບຕືນໄຫ້ຜູ້ສົ່ງໄວ້ເປັນຫຼັກຖານໃນການນຳສົ່ງນີ້ດ້ວຍ'));var t=el('table','p-grid'),th=el('thead'),r=el('tr');['ລ/ດ','ຊື່ຜູ້ສົ່ງ','ວັນທີ່ສົ່ງ','ລາຍລະອງດເອກະສານ','ຊື່ຜູ້ຮັບ','ວັນທີຮັບ','ກວດສອບ','ວັນທີສົ່ງກັບ','ໝາຍເຫດ'].forEach(function(x){r.appendChild(el('th',null,x))});th.appendChild(r);t.appendChild(th);var body=el('tbody');d.registerRows.forEach(function(row,i){var tr=el('tr');tr.appendChild(el('td','p-mid',String(i+1)));['sender','sentDate','details','receiver','receivedDate','checked','returnedDate','note'].forEach(function(k){tr.appendChild(el('td',null,row[k]||''))});body.appendChild(tr)});t.appendChild(body);paper.appendChild(t);var sig=el('div','ho-signatures');[['Prepared Delivery by :','Name & Indicator:','Date:'],['Received document by:','Name & Indicator:','Date:']].forEach(function(c,i){var b=el('div'),line=el('div','ho-sign-title');line.appendChild(document.createTextNode(c[0]));line.appendChild(el('span','ho-dots'));b.appendChild(line);line=el('div','ho-sign-row');line.appendChild(document.createTextNode(c[1]));line.appendChild(el('span','ho-dots'));b.appendChild(line);line=el('div','ho-sign-row');line.appendChild(document.createTextNode(c[2]+(i===0&&cd?'  '+cd:'')));line.appendChild(el('span','ho-dots'));b.appendChild(line);sig.appendChild(b)});paper.appendChild(sig)}
+    var summary=el('div','ho-summary');root.appendChild(summary);function renderSummary(){summary.textContent='';summary.appendChild(el('h2',null,'ສະຫຼຸບ HO ລາຍເດືອນ'));var t=el('table'),h=el('tr');['ຈຸດ','ຖ້ຽວ','ລິດ 30°C','ລິດ 15°C','loss amb','loss 30°C'].forEach(function(x){h.appendChild(el('th',null,x))});t.appendChild(h);state.doc.rows.forEach(function(r){var tr=el('tr');tr.appendChild(el('td',null,r.point));[r.trips,r.qty30,r.qty15,r.lossAmb,r.loss30].forEach(function(x){tr.appendChild(el('td',null,x===''||x===null||x===undefined?'—':fmt(num(x))))});t.appendChild(tr)});var z=docTotals(state.doc),tr=el('tr');tr.appendChild(el('th',null,'ລວມ'));[z.trips,z.q30,z.q15,z.la,z.l30].forEach(function(x){tr.appendChild(el('th',null,fmt(x)))});t.appendChild(tr);summary.appendChild(t)}
+    var list=el('div','ho-list-card');root.appendChild(list);function drawList(){list.textContent='';list.appendChild(el('h2',null,'ເອກະສານ HO ທີ່ບັນທຶກແລ້ວ'));var docs=global.TNLDStore.list('ho').slice().sort(function(a,b){return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))});if(!docs.length){list.appendChild(el('p','ho-sub','ຍັງບໍ່ມີເອກະສານ.'));return}var ul=el('ul','ho-list');docs.forEach(function(doc){var li=el('li'),left=el('div');left.appendChild(el('div',null,(doc.month||'ບໍ່ມີເດືອນ')+' · '+(doc.senderName||'')));left.appendChild(el('small',null,'ລິດ 30°C '+fmt(doc.litres30)+' · ລິດ 15°C '+fmt(doc.litres15)));var right=el('div');['ເປີດ','ລຶບ'].forEach(function(label){var b=el('button','ho-btn',label);b.type='button';b.addEventListener('click',function(){if(label==='ລຶບ'){if(!global.confirm('ລຶບເອກະສານນີ້?'))return;global.TNLDStore.remove('ho',doc.id);if(state.editingId===doc.id){state.doc=blank();state.editingId=null;setForm();renderPaper();renderSummary()}drawList()}else{state.doc=normalize(doc);state.editingId=doc.id;setForm();renderPaper();renderSummary()}});right.appendChild(b)});li.appendChild(left);li.appendChild(right);ul.appendChild(li)});list.appendChild(ul)}
+    setForm();renderPaper();renderSummary();drawList()
   }
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined && text !== null) e.textContent = text;
-    return e;
-  }
-
-  function style() {
-    if (styleDone || document.getElementById('mod-ho-style')) return;
-    styleDone = true;
-    var css = document.createElement('style');
-    css.id = 'mod-ho-style';
-    css.textContent = [
-      '.mod-ho{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--teal:#0f766e;font-size:15px;color:var(--ink)}',
-      '.mod-ho .ho-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}',
-      '.mod-ho h2{font-size:18px;margin:0 0 4px}',
-      '.mod-ho .ho-sub{color:var(--mut);font-size:13px;margin:0 0 12px}',
-      '.mod-ho .ho-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}',
-      '.mod-ho .ho-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:18px 18px 14px;color:#111827}',
-      '.mod-ho .ho-sheet h3{font-size:16px;margin:0 0 2px}',
-      '.mod-ho .ho-doc-sub{font-size:12px;color:#4b5563;margin:0 0 12px}',
-      '.mod-ho .ho-sheet table{width:100%;border-collapse:collapse}',
-      '.mod-ho .ho-sheet th,.mod-ho .ho-sheet td{border:1px solid #94a3b8;padding:5px 6px;font-size:12.5px}',
-      '.mod-ho .ho-sheet th{background:#f1f5f9;color:#334155;font-weight:600}',
-      '.mod-ho .ho-sheet td.n{text-align:right;font-variant-numeric:tabular-nums}',
-      '.mod-ho .ho-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-bottom:12px;font-size:12.5px}',
-      '.mod-ho .ho-hdr b{font-weight:600;display:block}',
-      '.mod-ho .ho-hdr span{color:#4b5563}',
-      '.mod-ho .ho-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;font-size:12px;color:#4b5563;text-align:center}',
-      '.mod-ho .ho-sign div{border-top:1px solid #94a3b8;padding-top:6px;min-height:44px}',
-      '.mod-ho .ho-blank{color:#cbd5e1}',
-      '.mod-ho .ho-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}',
-      '.mod-ho label.ho-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}',
-      '.mod-ho .ho-f input{padding:7px 9px;border:1px solid #d1d5db;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:#fff;min-width:0}',
-      '.mod-ho .ho-wrap{overflow-x:auto}',
-      '.mod-ho .ho-wrap table{border-collapse:collapse;width:100%;min-width:620px}',
-      '.mod-ho .ho-wrap th,.mod-ho .ho-wrap td{border-bottom:1px solid var(--line);padding:5px 6px;font-size:13px}',
-      '.mod-ho .ho-wrap td input{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13px}',
-      '.mod-ho .ho-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
-      '.mod-ho .ho-btn{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}',
-      '.mod-ho .ho-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}',
-      '.mod-ho .ho-note{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px;font-size:13px;color:#7c2d12;margin-top:10px}',
-      '.mod-ho .ho-list{list-style:none;margin:0;padding:0}',
-      '.mod-ho .ho-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}',
-      '.mod-ho .ho-list small{color:var(--mut)}',
-      '.mod-ho .ho-miss{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:#7c2d12}',
-      '@media(max-width:900px){.mod-ho .ho-split{grid-template-columns:1fr}}'
-    ].join('\n');
-    document.head.appendChild(css);
-  }
-
-  function blank() {
-    return {
-      month: '', preparedBy: '', checkedBy: '', date: '',
-      rows: POINTS.map(function (p) {
-        return { point: p, trips: '', qty30: '', qty15: '', lossAmb: '', loss30: '' };
-      })
-    };
-  }
-
-  function rowTotals(r) {
-    var q30 = num(r.qty30), q15 = num(r.qty15), la = num(r.lossAmb), l30 = num(r.loss30);
-    return {
-      q30: q30, q15: q15, la: la, l30: l30,
-      pctAmb: la === null || q30 === null || q30 === 0 ? null : la / q30 * 100,
-      pct30: l30 === null || q15 === null || q15 === 0 ? null : l30 / q15 * 100
-    };
-  }
-  function docTotals(d) {
-    var t = { trips: 0, q30: 0, q15: 0, la: 0, l30: 0, any: false };
-    d.rows.forEach(function (r) {
-      var v = rowTotals(r);
-      if (num(r.trips) !== null) t.trips += num(r.trips);
-      if (v.q30 !== null) { t.q30 += v.q30; t.any = true; }
-      if (v.q15 !== null) t.q15 += v.q15;
-      if (v.la !== null) t.la += v.la;
-      if (v.l30 !== null) t.l30 += v.l30;
-    });
-    t.pctAmb = t.q30 ? t.la / t.q30 * 100 : null;
-    t.pct30 = t.q15 ? t.l30 / t.q15 * 100 : null;
-    return t;
-  }
-
-  function mount(root) {
-    if (!global.TNLDStore) {
-      root.textContent = '';
-      root.appendChild(el('p', null, 'ບໍ່ພົບບ່ອນເກັບຂໍ້ມູນ (TNLDStore)'));
-      return;
-    }
-    style();
-    root.classList.add('mod-ho');
-    root.textContent = '';
-
-    var state = { doc: blank(), editingId: null, refs: [] };
-    var wrap = el('div');
-    root.appendChild(wrap);
-
-    var head = el('div', 'ho-card');
-    head.appendChild(el('h2', null, 'HO ລາຍເດືອນ'));
-    head.appendChild(el('p', 'ho-sub', 'ສະຫຼຸບລາຍເດືອນຕາມຈຸດຂົນສົ່ງ: ຖ້ຽວ, ລິດ 30°C/15°C, loss. ເອກະສານຢູ່ຊ້າຍ, ກອກຂໍ້ມູນຢູ່ຂວາ.'));
-    wrap.appendChild(head);
-
-    var formCard = el('div', 'ho-card');
-    wrap.appendChild(formCard);
-    var listCard = el('div', 'ho-card');
-    wrap.appendChild(listCard);
-
-    function field(parent, label, key, type) {
-      var l = el('label', 'ho-f');
-      l.appendChild(el('span', null, label));
-      var input = el('input');
-      input.type = type || 'text';
-      input.value = state.doc[key] || '';
-      input.addEventListener('input', function () { state.doc[key] = input.value; recalc(); });
-      l.appendChild(input);
-      parent.appendChild(l);
-      return input;
-    }
-
-    function drawForm() {
-      formCard.textContent = '';
-      var split = el('div', 'ho-split');
-      var sheet = el('div', 'ho-sheet');
-      var paper = el('div');
-      sheet.appendChild(paper);
-      var panel = el('div', 'ho-panel');
-      split.appendChild(sheet); split.appendChild(panel);
-      formCard.appendChild(split);
-      state.paper = paper;
-
-      panel.appendChild(el('h2', null, 'ກອກຂໍ້ມູນ HO'));
-      var grid = el('div', 'ho-grid');
-      field(grid, 'ເດືອນ (YYYY-MM)', 'month', 'month');
-      field(grid, 'ຜູ້ກຽມ', 'preparedBy');
-      field(grid, 'ຜູ້ກວດ', 'checkedBy');
-      field(grid, 'ວັນທີ (d.m.yyyy)', 'date');
-      panel.appendChild(grid);
-
-      panel.appendChild(el('h3', null, 'ຕາມຈຸດຂົນສົ່ງ'));
-      var wrapT = el('div', 'ho-wrap');
-      var t = el('table');
-      var thead = el('thead'), trh = el('tr');
-      ['ຈຸດ', 'ຖ້ຽວ', 'ລິດ 30°C', 'ລິດ 15°C', 'loss amb', 'loss 30°C'].forEach(function (x) {
-        trh.appendChild(el('th', null, x));
-      });
-      thead.appendChild(trh); t.appendChild(thead);
-      var tbody = el('tbody');
-      state.refs = [];
-      state.doc.rows.forEach(function (r) {
-        var tr = el('tr');
-        tr.appendChild(el('td', null, r.point));
-        var ref = {};
-        ['trips', 'qty30', 'qty15', 'lossAmb', 'loss30'].forEach(function (key) {
-          var td = el('td');
-          var inp = el('input');
-          inp.value = r[key] || '';
-          inp.inputMode = 'decimal';
-          inp.addEventListener('input', function () { r[key] = inp.value; recalc(); });
-          td.appendChild(inp); tr.appendChild(td);
-          ref[key] = inp;
-        });
-        state.refs.push(ref);
-        tbody.appendChild(tr);
-      });
-      t.appendChild(tbody); wrapT.appendChild(t); panel.appendChild(wrapT);
-
-      var acts = el('div', 'ho-acts');
-      var save = el('button', 'ho-btn primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກເອກະສານ');
-      save.type = 'button';
-      save.addEventListener('click', function () {
-        var t2 = docTotals(state.doc);
-        var doc = JSON.parse(JSON.stringify(state.doc));
-        doc.id = state.editingId || undefined;
-        doc.docNo = state.doc.month;
-        doc.dateISO = state.doc.month ? state.doc.month + '-01' : '';
-        doc.depot = 'HO';
-        doc.litres30 = t2.q30 || null;
-        doc.litres15 = t2.q15 || null;
-        doc.lossGain = t2.la || null;
-        doc.kindLabel = 'HO';
-        global.TNLDStore.save('ho', doc);
-        state.editingId = null;
-        drawList(); drawForm();
-      });
-      var reset = el('button', 'ho-btn', 'ລ້າງຟອມ');
-      reset.type = 'button';
-      reset.addEventListener('click', function () { state.doc = blank(); state.editingId = null; drawForm(); });
-      acts.appendChild(save); acts.appendChild(reset);
-      panel.appendChild(acts);
-
-      var miss = el('ul', 'ho-miss');
-      miss.id = 'ho-missing';
-      panel.appendChild(miss);
-      panel.appendChild(el('div', 'ho-note', 'ໂຄງ HO ແທ້: ຍັງບໍ່ມີໄຟເດືອນ 9 ທີ່ກອກແລ້ວ. ຕາຕະລາງນີ້ເປັນສະຫຼຸບລາຍເດືອນຕາມຈຸດ — ສົ່ງໄຟ HO ມາ ແລ້ວປັບໃຫ້ກົງໂຄງ.'));
-      recalc();
-    }
-
-    function renderSheet() {
-      var paper = state.paper;
-      if (!paper) return;
-      var d = state.doc, tt = docTotals(d);
-      paper.textContent = '';
-      paper.appendChild(el('h3', null, 'HO · ລາຍງານລາຍເດືອນ'));
-      paper.appendChild(el('p', 'ho-doc-sub', 'ສະຫຼຸບຕາມຈຸດຂົນສົ່ງ — ລິດ 30°C, ລິດ 15°C ແລະ ສ່ວນຕ່າງ'));
-
-      var hdr = el('div', 'ho-hdr');
-      function kv(label, value) {
-        var w = el('div');
-        w.appendChild(el('span', null, label));
-        var b = el('b', null, value || '·');
-        if (!value) b.className = 'ho-blank';
-        w.appendChild(b);
-        hdr.appendChild(w);
-      }
-      kv('ເດືອນ', d.month);
-      kv('ວັນທີອອກ', d.date);
-      kv('ຜູ້ກຽມ', d.preparedBy);
-      kv('ຜູ້ກວດ', d.checkedBy);
-      paper.appendChild(hdr);
-
-      var t = el('table');
-      var thead = el('thead'), trh = el('tr');
-      ['ຈຸດ', 'ຖ້ຽວ', 'ລິດ 30°C', 'ລິດ 15°C', 'loss amb', 'loss 30°C', '% amb', '% 30°C'].forEach(function (x) { trh.appendChild(el('th', null, x)); });
-      thead.appendChild(trh); t.appendChild(thead);
-      var tbody = el('tbody');
-      d.rows.forEach(function (r) {
-        var v = rowTotals(r);
-        var tr = el('tr');
-        tr.appendChild(el('td', null, r.point));
-        [r.trips, v.q30, v.q15, v.la, v.l30].forEach(function (x) {
-          tr.appendChild(el('td', 'n', x === null || x === '' || x === undefined ? '·' : (typeof x === 'number' ? fmt(x) : String(x))));
-        });
-        tr.appendChild(el('td', 'n', v.pctAmb === null ? '·' : fmt(v.pctAmb) + ' %'));
-        tr.appendChild(el('td', 'n', v.pct30 === null ? '·' : fmt(v.pct30) + ' %'));
-        tbody.appendChild(tr);
-      });
-      var trT = el('tr');
-      trT.appendChild(el('td', null, 'ລວມ'));
-      [tt.trips || null, tt.q30, tt.q15, tt.la, tt.l30].forEach(function (x) {
-        trT.appendChild(el('td', 'n', x === null || x === 0 ? '·' : fmt(x)));
-      });
-      trT.appendChild(el('td', 'n', tt.pctAmb === null ? '·' : fmt(tt.pctAmb) + ' %'));
-      trT.appendChild(el('td', 'n', tt.pct30 === null ? '·' : fmt(tt.pct30) + ' %'));
-      tbody.appendChild(trT);
-      t.appendChild(tbody);
-      paper.appendChild(t);
-
-      var sign = el('div', 'ho-sign');
-      ['ຜູ້ກຽມ', 'ຜູ້ກວດ', 'ຜູ້ອະນຸມັດ'].forEach(function (x) { sign.appendChild(el('div', null, x)); });
-      paper.appendChild(sign);
-    }
-
-    function recalc() {
-      var d = state.doc, tt = docTotals(d);
-      var miss = [];
-      if (!d.month) miss.push('ເດືອນ');
-      if (!d.date) miss.push('ວັນທີອອກ');
-      if (!d.preparedBy) miss.push('ຜູ້ກຽມ');
-      if (!d.checkedBy) miss.push('ຜູ້ກວດ');
-      d.rows.forEach(function (r) {
-        if (num(r.qty30) === null && num(r.qty15) === null && num(r.lossAmb) === null) {
-          miss.push(r.point + ': ຍັງບໍ່ມີຕົວເລກ');
-        }
-      });
-      var ul = document.getElementById('ho-missing');
-      if (ul) {
-        ul.textContent = '';
-        (miss.length ? miss : ['ຄົບທຸກຊ່ອງທີ່ຈຳເປັນ']).slice(0, 12).forEach(function (m) { ul.appendChild(el('li', null, '· ' + m)); });
-      }
-      renderSheet();
-    }
-
-    function drawList() {
-      listCard.textContent = '';
-      listCard.appendChild(el('h2', null, 'ເອກະສານ HO ທີ່ບັນທຶກແລ້ວ'));
-      var docs = global.TNLDStore.list('ho').slice().sort(function (a, b) {
-        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
-      });
-      if (!docs.length) {
-        listCard.appendChild(el('p', 'ho-sub', 'ຍັງບໍ່ມີເອກະສານ.'));
-        return;
-      }
-      var ul = el('ul', 'ho-list');
-      docs.forEach(function (doc) {
-        var li = el('li');
-        var left = el('div');
-        left.appendChild(el('div', null, (doc.month || 'ບໍ່ມີເດືອນ') + ' · ຜູ້ກຽມ ' + (doc.preparedBy || '—')));
-        left.appendChild(el('small', null, 'ລິດ 30°C ' + (doc.litres30 ? fmt(doc.litres30) : '—') + ' · ລິດ 15°C ' + (doc.litres15 ? fmt(doc.litres15) : '—')));
-        var right = el('div');
-        ['ເປີດ', 'ລຶບ'].forEach(function (label) {
-          var b = el('button', 'ho-btn', label);
-          b.type = 'button';
-          b.addEventListener('click', function () {
-            if (label === 'ລຶບ') {
-              if (!global.confirm('ລຶບເອກະສານນີ້?')) return;
-              global.TNLDStore.remove('ho', doc.id);
-              if (state.editingId === doc.id) { state.doc = blank(); state.editingId = null; }
-            } else {
-              state.doc = JSON.parse(JSON.stringify(doc));
-              state.editingId = doc.id;
-              drawForm();
-              return;
-            }
-            drawList();
-          });
-          right.appendChild(b);
-        });
-        li.appendChild(left); li.appendChild(right);
-        ul.appendChild(li);
-      });
-      listCard.appendChild(ul);
-    }
-
-    drawForm(); drawList();
-  }
-
-  function unmount() {}
-
-  global.TNLD_MODULES = global.TNLD_MODULES || [];
-  global.TNLD_MODULES.push({ id: 'ho', label: 'HO ລາຍເດືອນ', storeKind: 'ho', mount: mount, unmount: unmount });
+  function unmount(){}
+  global.TNLD_MODULES=global.TNLD_MODULES||[];global.TNLD_MODULES.push({id:'ho',label:'HO ລາຍເດືອນ',storeKind:'ho',mount:mount,unmount:unmount});
 })(window);
