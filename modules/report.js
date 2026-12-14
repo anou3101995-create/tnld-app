@@ -1,8 +1,8 @@
 /* Combined, read-only document and delivery report. */
 (function (global) {
   'use strict';
-  var kinds = ['cargo', 'invoice', 'manual'];
-  var labels = {cargo: 'Cargo Receipt', invoice: 'ໃບຈ່າຍ / PVO', manual: 'Manual Inv', delivery: 'Delivery rows'};
+  var kinds = ['cargo', 'invoice', 'manual', 'ho'];
+  var labels = {cargo: 'Cargo Receipt', invoice: 'ໃບຈ່າຍ / PVO', manual: 'Manual Inv', ho: 'HO ລາຍເດືອນ', delivery: 'Delivery rows'};
   var numeric = ['litres30', 'litres15', 'lossGain'];
   function value(obj, keys) { for (var i=0;i<keys.length;i++) if(obj&&obj[keys[i]]!==undefined&&obj[keys[i]]!==null&&obj[keys[i]]!=='') return obj[keys[i]]; return null; }
   function number(obj, keys) { var v=value(obj,keys); if(v===null)return null; var n=Number(v);return isFinite(n)?n:null; }
@@ -37,7 +37,7 @@
   function section(title,content){var c=document.createElement('div');c.className='card';c.appendChild(cell('h3',title));c.appendChild(content);return c;}
   function summaryTable(obj){return table(['ລາຍການ','ຈຳນວນ','ລິດ 30°C','ລິດ 15°C','ສູນເສຍ / ເພີ່ມ'],Object.keys(obj).sort().map(function(k){var x=obj[k];return[k,x.count,fmt(x.litres30||0),fmt(x.litres15||0),fmt(x.lossGain||0)];}));}
   function exportXlsx(){var XLSX=global.XLSX;if(!XLSX){global.alert('Excel export is unavailable');return;}var r=calc(),wb=XLSX.utils.book_new();
-    kinds.concat(['delivery']).forEach(function(k){var kindLabel=labels[k], rows=r.records.filter(function(x){return x.kind===k;}).map(function(x){var d=x.doc;return Object.assign({DocumentType:kindLabel},d);});XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),({cargo:'Cargo',invoice:'Invoice PVO',manual:'Manual Inv',delivery:'Delivery'})[k]);});
+    kinds.concat(['delivery']).forEach(function(k){var kindLabel=labels[k], rows=r.records.filter(function(x){return x.kind===k;}).map(function(x){var d=x.doc;return Object.assign({DocumentType:kindLabel},d);});XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),({cargo:'Cargo',invoice:'Invoice PVO',manual:'Manual Inv',ho:'HO',delivery:'Delivery'})[k]);});
     var summary=[['Type','Count','Litres 30C','Litres 15C','Loss/Gain']];Object.keys(r.totals).forEach(function(k){var x=r.totals[k];summary.push([k,x.count,x.litres30||0,x.litres15||0,x.lossGain||0]);});summary.push([]);summary.push(['Depot','Count','Litres 30C','Litres 15C','Loss/Gain']);Object.keys(r.depots).sort().forEach(function(k){var x=r.depots[k];summary.push([k,x.count,x.litres30||0,x.litres15||0,x.lossGain||0]);});summary.push([]);summary.push(['Month','Count','Litres 30C','Litres 15C','Loss/Gain']);Object.keys(r.months).sort().forEach(function(k){var x=r.months[k];summary.push([k,x.count,x.litres30||0,x.litres15||0,x.lossGain||0]);});summary.push([]);summary.push(['Missing value documents']);summary.push(['Type','Document','Missing']);r.gaps.forEach(function(x){summary.push([x.type,x.id,x.missing]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Summary');XLSX.writeFile(wb,'tnld-combined-report.xlsx');}
   global.TNLD_MODULES = global.TNLD_MODULES || [];
   global.TNLD_MODULES.push({id:'report',label:'ພາບລວມເອກະສານ',storeKind:null,mount:mount,unmount:function(){}});

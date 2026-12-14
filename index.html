@@ -8,6 +8,7 @@
 <style>
 .shell-note{color:#b42318;font-weight:600;padding:12px 0}.shell-report{display:block}.shell-report .screen-body{min-width:0}.shell-report .table-wrap{overflow-x:auto}
 @media(max-width:600px){.shell-report table{min-width:600px}}
+@media(max-width:760px){.head-actions{flex-wrap:wrap;row-gap:6px}.top{overflow-x:clip}html,body{max-width:100%;overflow-x:hidden}}
 </style>
 </head>
 <body>
@@ -45,6 +46,7 @@
   <button class="tab" data-module="cargo">Cargo Receipt</button>
   <button class="tab" data-module="invoice">ໃບຈ່າຍ / PVO</button>
   <button class="tab" data-module="manual">Manual Inv</button>
+  <button class="tab" data-module="ho">HO ລາຍເດືອນ</button>
   <button class="tab" data-module="report">ພາບລວມເອກະສານ</button>
 </nav>
 
@@ -444,6 +446,7 @@
   <section class="screen" id="screen-invoice" hidden><div class="screen-body" id="body-invoice"></div></section>
   <section class="screen" id="screen-manual" hidden><div class="screen-body" id="body-manual"></div></section>
   <section class="screen shell-report" id="screen-report" hidden><div class="screen-body" id="body-report"></div></section>
+  <section class="screen" id="screen-ho" hidden><div class="screen-body" id="body-ho"></div></section>
 </main>
 
 <footer class="foot">
@@ -458,10 +461,11 @@
 <script src="modules/invoice-pvo.js"></script>
 <script src="modules/manual-inv.js"></script>
 <script src="modules/report.js"></script>
+<script src="modules/ho.js"></script>
 <script>
 (function(){
   'use strict';
-  var modules = {cargo:'cargo',invoice:'invoice',manual:'manual',report:'report'};
+  var modules = {cargo:'cargo',invoice:'invoice',manual:'manual',ho:'ho',report:'report'};
   var mounted = {}, active = null;
   function findModule(id){
     var list=window.TNLD_MODULES||[];

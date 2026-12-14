@@ -19,7 +19,7 @@
   'use strict';
 
   var PREFIX = 'tnld.docs.v1.';
-  var KINDS = ['cargo', 'invoice', 'manual'];
+  var KINDS = ['cargo', 'invoice', 'manual', 'ho'];
   var ROWS_KEY = 'tnld.rows.v1';
   var listeners = [];
 
