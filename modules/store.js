@@ -131,6 +131,30 @@
     };
   }
 
+  function exportAll() {
+    var snapshot = { version: 1, exportedAt: new Date().toISOString(), documents: {}, rows: deliveryRows() };
+    KINDS.forEach(function (kind) { snapshot.documents[kind] = list(kind); });
+    return JSON.stringify(snapshot, null, 2);
+  }
+
+  function importAll(json) {
+    var data = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!data || typeof data !== 'object' || !data.documents || typeof data.documents !== 'object') {
+      throw new Error('invalid backup format');
+    }
+    var docs = {};
+    KINDS.forEach(function (kind) {
+      var items = data.documents[kind];
+      if (!Array.isArray(items)) throw new Error('backup missing document list: ' + kind);
+      docs[kind] = items;
+    });
+    if (!Array.isArray(data.rows)) throw new Error('backup missing delivery rows');
+    KINDS.forEach(function (kind) { global.localStorage.setItem(storageKey(kind), JSON.stringify(docs[kind])); });
+    global.localStorage.setItem(ROWS_KEY, JSON.stringify(data.rows));
+    KINDS.forEach(notify);
+    return true;
+  }
+
   function sum(kind, pick) {
     return read(kind).reduce(function (total, doc) {
       var value = pick ? pick(doc) : 0;
@@ -147,6 +171,8 @@
     uid: uid,
     deliveryRows: deliveryRows,
     onChange: onChange,
-    sum: sum
+    sum: sum,
+    exportAll: exportAll,
+    importAll: importAll
   };
 })(window);

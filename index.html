@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ລະບົບຕິດຕາມເອກະສານຂົນສົ່ງ</title>
 <link rel="stylesheet" href="styles.css">
+<style>
+.shell-note{color:#b42318;font-weight:600;padding:12px 0}.shell-report{display:block}.shell-report .screen-body{min-width:0}.shell-report .table-wrap{overflow-x:auto}
+@media(max-width:600px){.shell-report table{min-width:600px}}
+</style>
 </head>
 <body>
 
@@ -38,6 +42,10 @@
   <button class="tab" data-screen="photos">ຮູບເອກະສານ</button>
   <button class="tab" data-screen="guide">ຄູ່ມື ແລະ ສູດ</button>
   <button class="tab" data-screen="supervisor">ຜູ້ດູແລ</button>
+  <button class="tab" data-module="cargo">Cargo Receipt</button>
+  <button class="tab" data-module="invoice">ໃບຈ່າຍ / PVO</button>
+  <button class="tab" data-module="manual">Manual Inv</button>
+  <button class="tab" data-module="report">ພາບລວມເອກະສານ</button>
 </nav>
 
 <main>
@@ -432,6 +440,10 @@
     </div>
   </section>
 
+  <section class="screen" id="screen-cargo" hidden><div class="screen-body" id="body-cargo"></div></section>
+  <section class="screen" id="screen-invoice" hidden><div class="screen-body" id="body-invoice"></div></section>
+  <section class="screen" id="screen-manual" hidden><div class="screen-body" id="body-manual"></div></section>
+  <section class="screen shell-report" id="screen-report" hidden><div class="screen-body" id="body-report"></div></section>
 </main>
 
 <footer class="foot">
@@ -440,6 +452,39 @@
 </footer>
 
 <script src="xlsx.mini.min.js"></script>
+<script src="modules/store.js"></script>
 <script src="app.js"></script>
+<script src="modules/cargo-receipt.js"></script>
+<script src="modules/invoice-pvo.js"></script>
+<script src="modules/manual-inv.js"></script>
+<script src="modules/report.js"></script>
+<script>
+(function(){
+  'use strict';
+  var modules = {cargo:'cargo',invoice:'invoice',manual:'manual',report:'report'};
+  var mounted = {}, active = null;
+  function findModule(id){
+    var list=window.TNLD_MODULES||[];
+    for(var i=0;i<list.length;i++) if(list[i]&&list[i].id===id) return list[i];
+    if(id==='report'&&window.TNLDReport) return {id:'report',mount:window.TNLDReport.mount,unmount:window.TNLDReport.unmount};
+    return null;
+  }
+  function open(id){
+    if(active&&active!==id){var old=findModule(active); if(old&&typeof old.unmount==='function'){try{old.unmount()}catch(e){}}}
+    document.querySelectorAll('.screen').forEach(function(el){el.hidden=true;});
+    document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('is-active');});
+    var screen=document.getElementById('screen-'+id), tab=document.querySelector('.tab[data-module="'+id+'"]');
+    if(screen) screen.hidden=false; if(tab) tab.classList.add('is-active');
+    var mod=findModule(id), root=document.getElementById('body-'+id);
+    if(!mod||typeof mod.mount!=='function'){
+      if(root&&!root.querySelector('.shell-note')){var note=document.createElement('div');note.className='shell-note';note.textContent='ໂມດູນນີ້ຍັງບໍ່ພ້ອມ';root.appendChild(note);}
+    }else if(!mounted[id]){try{mod.mount(root);mounted[id]=true;}catch(e){root.textContent='';var note=document.createElement('div');note.className='shell-note';note.textContent='ໂມດູນນີ້ຍັງບໍ່ພ້ອມ';root.appendChild(note);}}
+    active=id; try{history.replaceState(null,'','#'+id)}catch(e){}
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(ev){var tab=ev.target.closest('.tab[data-module]');if(!tab)return;ev.preventDefault();ev.stopImmediatePropagation();open(tab.getAttribute('data-module'));},true);
+  window.addEventListener('DOMContentLoaded',function(){var hash=(location.hash||'').slice(1);if(modules[hash])open(hash);});
+})();
+</script>
 </body>
 </html>
