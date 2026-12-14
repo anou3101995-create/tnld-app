@@ -1,4 +1,4 @@
-/* Invoice / PVO module (round 17, L2).
+﻿/* Invoice / PVO module (round 17, L2).
  * Two documents on plain text sub-tabs: ໃບຈ່າຍນ້ຳມັນອອກສາງ and TNLD PVO Bill of Loading.
  * No price, VAT rate or coefficient is invented: every one is typed by the Owner. */
 (function (global) {
@@ -68,7 +68,22 @@
       '.mod-invoice .mi-miss{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:#7c2d12}',
       '.mod-invoice .mi-note{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px;font-size:13px;color:#7c2d12;margin-top:10px}',
       '.mod-invoice .mi-chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;background:#475569}',
-      '.mod-invoice .mi-warn{background:#b45309}.mod-invoice .mi-info{background:#1d4ed8}.mod-invoice .mi-ok{background:#15803d}'
+      '.mod-invoice .mi-warn{background:#b45309}.mod-invoice .mi-info{background:#1d4ed8}.mod-invoice .mi-ok{background:#15803d}',
+      '.mod-invoice .mi-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}',
+      '.mod-invoice .mi-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:18px 18px 14px;color:#111827}',
+      '.mod-invoice .mi-sheet h3{font-size:16px;margin:0 0 2px}',
+      '.mod-invoice .mi-sheet .mi-doc-sub{font-size:12px;color:#4b5563;margin:0 0 12px}',
+      '.mod-invoice .mi-sheet table{width:100%;min-width:0;border-collapse:collapse}',
+      '.mod-invoice .mi-sheet th,.mod-invoice .mi-sheet td{border:1px solid #94a3b8;padding:5px 6px;font-size:12.5px}',
+      '.mod-invoice .mi-sheet th{background:#f1f5f9;color:#334155;font-weight:600;white-space:normal}',
+      '.mod-invoice .mi-sheet td.num{text-align:right;font-variant-numeric:tabular-nums}',
+      '.mod-invoice .mi-sheet .mi-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-bottom:12px;font-size:12.5px}',
+      '.mod-invoice .mi-sheet .mi-hdr b{font-weight:600;display:block;color:#111827}',
+      '.mod-invoice .mi-sheet .mi-hdr span{color:#4b5563}',
+      '.mod-invoice .mi-sheet .mi-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;font-size:12px;color:#4b5563;text-align:center}',
+      '.mod-invoice .mi-sheet .mi-sign div{border-top:1px solid #94a3b8;padding-top:6px;min-height:44px}',
+      '.mod-invoice .mi-sheet .mi-blank{color:#cbd5e1}',
+      '@media(max-width:900px){.mod-invoice .mi-split{grid-template-columns:1fr}}'
     ].join('\n');
     document.head.appendChild(css);
   }
@@ -195,8 +210,16 @@
 
     function drawForm() {
       formCard.textContent = '';
+      var split = el('div', 'mi-split');
+      var sheet = el('div', 'mi-sheet');
+      var paper = el('div');
+      sheet.appendChild(paper);
+      var panel = el('div', 'mi-panel');
+      split.appendChild(sheet); split.appendChild(panel);
+      formCard.appendChild(split);
+      state.paper = paper;
       var d = state.doc;
-      formCard.appendChild(el('h2', null, d.type === 'issue' ? 'ໃບຈ່າຍ: ' + (d.docNo || '—') : 'PVO: ' + (d.pvoNo || '—')));
+      panel.appendChild(el('h2', null, d.type === 'issue' ? 'ໃບຈ່າຍ: ' + (d.docNo || '—') : 'PVO: ' + (d.pvoNo || '—')));
       var grid = el('div', 'mi-grid');
       if (d.type === 'issue') {
         field(grid, 'ເລກໃບຈ່າຍ', 'docNo');
@@ -226,10 +249,10 @@
         field(grid, 'ລິດຮັບ 30°C', 'received30');
         field(grid, 'ໝາຍເຫດ', 'remark');
       }
-      formCard.appendChild(grid);
+      panel.appendChild(grid);
 
       if (d.type === 'issue') {
-        formCard.appendChild(el('h3', null, 'ລາຍການສິນຄ້າ'));
+        panel.appendChild(el('h3', null, 'ລາຍການສິນຄ້າ'));
         var wrapT = el('div', 'mi-wrap');
         var t = el('table');
         var thead = el('thead'), trh = el('tr');
@@ -267,11 +290,11 @@
           state.refs.push(ref);
           tbody.appendChild(tr);
         });
-        t.appendChild(tbody); wrapT.appendChild(t); formCard.appendChild(wrapT);
+        t.appendChild(tbody); wrapT.appendChild(t); panel.appendChild(wrapT);
         var add = el('button', 'mi-btn', '+ ເພີ່ມລາຍການ');
         add.type = 'button';
         add.addEventListener('click', function () { d.lines.push({ product: 'REGULAR', qty: '', price: '' }); drawForm(); });
-        formCard.appendChild(add);
+        panel.appendChild(add);
       }
 
       var totalBox = el('div', 'mi-total');
@@ -290,8 +313,8 @@
         state.tLoss = box('ສ່ວນຕ່າງ (loss / gain)');
         state.t15 = box('ລິດ 15°C (ຄຳນວນ)');
       }
-      formCard.appendChild(totalBox);
-      formCard.appendChild(el('div', 'mi-note', 'ລາຄາ, VAT ແລະ ຄ່າທີ່ບໍ່ມີໃນເອກະສານ ບໍ່ຖືກເຕີມເອງ. ຊ່ອງທີ່ຂາດຈະຢູ່ໃນລາຍການຂ້າງລຸ່ມ.'));
+      sheet.appendChild(totalBox);
+      panel.appendChild(el('div', 'mi-note', 'ລາຄາ, VAT ແລະ ຄ່າທີ່ບໍ່ມີໃນເອກະສານ ບໍ່ຖືກເຕີມເອງ. ຊ່ອງທີ່ຂາດຈະຢູ່ໃນລາຍການຂ້າງລຸ່ມ.'));
 
       var acts = el('div', 'mi-acts');
       var save = el('button', 'mi-btn primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
@@ -339,12 +362,114 @@
         drawForm();
       });
       acts.appendChild(save); acts.appendChild(reset); acts.appendChild(ex);
-      formCard.appendChild(acts);
+      panel.appendChild(acts);
 
       var miss = el('ul', 'mi-miss');
       miss.id = 'mi-missing';
-      formCard.appendChild(miss);
+      panel.appendChild(miss);
       recalc();
+    }
+
+    function renderSheet() {
+      var paper = state.paper;
+      if (!paper) return;
+      var d = state.doc, tt = totals(d);
+      paper.textContent = '';
+
+      if (d.type === 'issue') {
+        paper.appendChild(el('h3', null, 'ໃບຈ່າຍນ້ຳມັນອອກສາງ'));
+        paper.appendChild(el('p', 'mi-doc-sub', 'ຜູ້ຂາຍ · ລູກຄ້າ · ລາຍການສິນຄ້າ · ຍອດເງິນ'));
+        var hdr = el('div', 'mi-hdr');
+        function kv(label, value) {
+          var w = el('div');
+          w.appendChild(el('span', null, label));
+          var b = el('b', null, value || '·');
+          if (!value) b.className = 'mi-blank';
+          w.appendChild(b);
+          hdr.appendChild(w);
+        }
+        kv('ເລກໃບຈ່າຍ', d.docNo);
+        kv('ວັນທີ', d.date);
+        kv('ລູກຄ້າ', d.customer);
+        kv('ລົດ', d.truck);
+        kv('ຄົນຂັບ', d.driver);
+        kv('ຕົ້ນທາງ', d.origin);
+        kv('ປາຍທາງ', d.destination);
+        kv('VAT %', d.vatRate);
+        paper.appendChild(hdr);
+
+        var t = el('table');
+        var thead = el('thead'), trh = el('tr');
+        ['#', 'ສິນຄ້າ', 'ລິດ 30°C', 'ລາຄາ/ລິດ', 'Amount'].forEach(function (x, i) {
+          trh.appendChild(el('th', i >= 2 ? 'num' : '', x));
+        });
+        thead.appendChild(trh); t.appendChild(thead);
+        var tbody = el('tbody');
+        d.lines.forEach(function (line, i) {
+          var q = num(line.qty), p = num(line.price);
+          var tr = el('tr');
+          tr.appendChild(el('td', null, String(i + 1)));
+          tr.appendChild(el('td', null, line.product));
+          tr.appendChild(el('td', 'num', q === null ? '·' : fmt(q)));
+          tr.appendChild(el('td', 'num', p === null ? '·' : fmt(p)));
+          tr.appendChild(el('td', 'num', q !== null && p !== null ? fmt(q * p) : '·'));
+          tbody.appendChild(tr);
+        });
+        t.appendChild(tbody);
+        paper.appendChild(t);
+        paper.appendChild(el('p', 'mi-doc-sub',
+          'ລວມ ' + (tt.qty === null ? '·' : fmt(tt.qty) + ' ລິດ') +
+          ' · ເງິນ ' + (tt.subtotal === null ? '·' : fmt(tt.subtotal) + ' ₭') +
+          ' · VAT ' + (tt.vat === null ? '·' : fmt(tt.vat) + ' ₭') +
+          ' · ລວມທັງໝົດ ' + (tt.grand === null ? '·' : fmt(tt.grand) + ' ₭')));
+      } else {
+        paper.appendChild(el('h3', null, 'TNLD PVO · BILL OF LOADING'));
+        paper.appendChild(el('p', 'mi-doc-sub', 'ສົ່ງອອກ · ຮັບ · ສ່ວນຕ່າງ 30°C ແລະ 15°C'));
+        var hdr2 = el('div', 'mi-hdr');
+        function kv2(label, value) {
+          var w = el('div');
+          w.appendChild(el('span', null, label));
+          var b = el('b', null, value || '·');
+          if (!value) b.className = 'mi-blank';
+          w.appendChild(b);
+          hdr2.appendChild(w);
+        }
+        kv2('ເລກ PVO', d.pvoNo);
+        kv2('B/L', d.billNo);
+        kv2('Delivery no.', d.deliveryNo);
+        kv2('Invoice no.', d.invoiceNo);
+        kv2('ວັນທີ', d.date);
+        kv2('ລົດ', d.truck);
+        kv2('ຄົນຂັບ', d.driver);
+        kv2('ຕົ້ນທາງ', d.origin);
+        kv2('ປາຍທາງ', d.destination);
+        kv2('Seal no.', d.sealNo);
+        kv2('ສິນຄ້າ', d.product);
+        kv2('ຄວາມໜາແໜ້ນ', d.density);
+        kv2('ອຸນຫະພູມ', d.temp);
+        paper.appendChild(hdr2);
+
+        var a = coef(d.product), temp = num(d.temp), q = num(d.qty30);
+        var l15 = a && temp !== null && q !== null ? q * (1 - a * (temp - 15)) : null;
+        var t2 = el('table');
+        var th2 = el('thead'), tr2 = el('tr');
+        ['ລິດສົ່ງ 30°C', 'ລິດ 15°C (ຄຳນວນ)', 'ລິດຮັບ 30°C', 'ສ່ວນຕ່າງ', '%'].forEach(function (x) { tr2.appendChild(el('th', 'num', x)); });
+        th2.appendChild(tr2); t2.appendChild(th2);
+        var tb2 = el('tbody'), tr3 = el('tr');
+        tr3.appendChild(el('td', 'num', q === null ? '·' : fmt(q)));
+        tr3.appendChild(el('td', 'num', l15 === null ? '·' : fmt(l15)));
+        tr3.appendChild(el('td', 'num', num(d.received30) === null ? '·' : fmt(num(d.received30))));
+        tr3.appendChild(el('td', 'num', tt.loss === null ? '·' : fmt(tt.loss)));
+        tr3.appendChild(el('td', 'num', tt.pct === null ? '·' : fmt(tt.pct) + ' %'));
+        tb2.appendChild(tr3);
+        t2.appendChild(tb2);
+        paper.appendChild(t2);
+        if (d.remark) paper.appendChild(el('p', 'mi-doc-sub', 'ໝາຍເຫດ: ' + d.remark));
+      }
+
+      var sign = el('div', 'mi-sign');
+      ['ຜູ້ສົ່ງ', 'ຜູ້ຮັບ', 'ວັນທີ'].forEach(function (x) { sign.appendChild(el('div', null, x)); });
+      paper.appendChild(sign);
     }
 
     function recalc() {
@@ -371,6 +496,7 @@
         if (!tt.missing.length) miss.appendChild(el('li', null, 'ຄົບທຸກຊ່ອງທີ່ຈຳເປັນ'));
         else tt.missing.slice(0, 12).forEach(function (m) { miss.appendChild(el('li', null, '· ' + m)); });
       }
+      renderSheet();
     }
 
     function drawList() {
