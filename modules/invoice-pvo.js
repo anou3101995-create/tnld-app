@@ -1,4 +1,4 @@
-﻿/* Invoice / PVO forms (round 18, lane L2).
+/* Invoice / PVO forms (round 18, lane L2).
  * Paper text follows docs/originals/invoice-form.md and pvo-bill-of-loading.md.
  * Existing invoice store keys and report-facing summary fields remain supported. */
 (function (global) {
@@ -26,7 +26,7 @@
   }
   function blank(type) {
     return {
-      type: type || 'issue', docNo: '', date: '', customer: '', origin: '', destination: '',
+      type: type || 'issue', docNo: '', date: '', customer: '', origin: '', destination: '', storage: '', address: '',
       truck: '', driver: '', vatRate: '10', pvoNo: '', billNo: '', deliveryNo: '', invoiceNo: '',
       saleOrderNo: '', expiredDate: '', transportMethod: '', api: '', sealNo: '', issueDate: '',
       poNo: '', deliveryDate: '', transporter: '', plateNo: '', pksdNo: '', meterLitres: '',
@@ -93,8 +93,8 @@
       '.mod-invoice .mi-tab[aria-selected="true"]{color:var(--mi-ink);font-weight:700;border-bottom-color:var(--mi-teal)}',
       '.mod-invoice .mi-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:18px;align-items:start}',
       '.mod-invoice .mi-paper-side{min-width:0}',
-      '.mod-invoice .tnld-paper{width:100%;max-width:210mm;min-height:0;margin:0 auto 10px;padding:9mm 9mm 8mm;border-radius:0;font-size:9.5pt;line-height:1.28}',
-      '.mod-invoice .mi-paper-tools{display:flex;justify-content:flex-end;margin:0 auto 8px;max-width:210mm}',
+      '.mod-invoice .tnld-paper{position:relative;width:100%;max-width:210mm;min-height:0;margin:0 auto 10px;padding:9mm 9mm 8mm;border-radius:0;font-size:9.5pt;line-height:1.28}',
+      '.mod-invoice .mi-paper-logo{position:absolute;left:9mm;top:9mm;width:18mm;height:22mm;object-fit:contain}.mod-invoice .mi-paper-tools{display:flex;justify-content:flex-end;margin:0 auto 8px;max-width:210mm}',
       '.mod-invoice .mi-print{border:1px solid #0f766e;border-radius:8px;background:transparent;color:#0f766e;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}',
       '.mod-invoice .mi-form{min-width:0;background:#fff;border:1px solid #e1e6eb;border-radius:10px;padding:16px}',
       '.mod-invoice .mi-form h2,.mod-invoice .mi-list-card h2{font-size:18px;margin:0 0 12px}',
@@ -213,6 +213,7 @@
     }
     function issuePaper(d) {
       var paper = el('div', 'tnld-paper');
+      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-invoice.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
       var title = el('div', 'p-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ');
       paper.appendChild(title);
       paper.appendChild(el('div', 'p-subtitle', 'Stock Outbound'));
@@ -226,18 +227,18 @@
         row.appendChild(right);
         top.appendChild(row);
       }
-      issueHeaderRow('ສາງນໍ້າມັນພີວີອອຍ ປາກເຊ 1', 'ເລກທີ/Doc No', d.docNo);
-      issueHeaderRow('PVOILL LAO Pakse 01 Depot', 'ວັນທີ/ Date', d.date);
+      issueHeaderRow(d.origin || '', 'ເລກທີ/Doc No', d.docNo);
+      issueHeaderRow(d.destination || '', 'ວັນທີ/ Date', d.date);
       paper.appendChild(top);
 
       var fields = el('div', 'p-issue-fields');
       fields.appendChild(labelValue('Sale Order No.:', d.saleOrderNo));
       fields.appendChild(labelValue('ວັນໝົດກໍານົດ/ Expired Date:', d.expiredDate));
-      var storage = labelValue('ສາງເບີກຈ່າຍ/ Storage:', 'ສາງຂາຍຜ່ານ (ປຕທ ລາວ ປາກເຊ)', 'p-wide');
+      var storage = labelValue('ສາງເບີກຈ່າຍ/ Storage:', d.storage, 'p-wide');
       fields.appendChild(storage);
       fields.appendChild(labelValue('ຊື່້ລູກຄ້າ/ Customer Name:', d.customer, 'p-wide'));
-      fields.appendChild(labelValue('ທີ່ຢູ່/ Adress:', 'LAO PDR', 'p-wide'));
-      fields.appendChild(labelValue('ຮູບການຂົນສົ່ງ/ Transport Method:', d.transportMethod || 'ພະລັງລາວ'));
+      fields.appendChild(labelValue('ທີ່ຢູ່/ Adress:', d.address, 'p-wide'));
+      fields.appendChild(labelValue('ຮູບການຂົນສົ່ງ/ Transport Method:', d.transportMethod));
       fields.appendChild(labelValue('ທະບຽນລົດ/ Vehicle No.', d.truck));
       fields.appendChild(labelValue('ຊືື່ຄົນຂັບ/ Driver Name:', d.driver, 'p-wide'));
       paper.appendChild(fields);
@@ -310,6 +311,7 @@
     }
     function pvoPaper(d) {
       var paper = el('div', 'tnld-paper');
+      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-bol.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
       var company = el('div', 'p-company-block');
       company.appendChild(el('div', 'p-company-lo', 'ບໍລິສັດເປໂຕຣຫວຽດ ນາມ ອອຍ ລາວ ຈໍາກັດ'));
       company.appendChild(el('div', 'p-company-en', 'PETROVIETNAM OIL LAO COMPANY CO.,LTD'));
@@ -445,7 +447,11 @@
       if (d.type === 'issue') {
         editField(grid, 'ເລກທີ/Doc No', 'docNo');
         editField(grid, 'ວັນທີ/ Date', 'date');
+        editField(grid, 'Depot header', 'origin');
+        editField(grid, 'Depot English header', 'destination');
         editField(grid, 'Sale Order No.:', 'saleOrderNo');
+        editField(grid, 'Storage', 'storage');
+        editField(grid, 'Address', 'address');
         editField(grid, 'ວັນໝົດກໍານົດ/ Expired Date:', 'expiredDate');
         editField(grid, 'ຊື່້ລູກຄ້າ/ Customer Name:', 'customer');
         editField(grid, 'ຮູບການຂົນສົ່ງ/ Transport Method:', 'transportMethod');

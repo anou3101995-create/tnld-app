@@ -27,7 +27,7 @@
     var rows = [];
     for (var i = 0; i < ROWS; i += 1) rows.push(blankRow());
     return {
-      docNo: '', customer: '', deliveryDate: '', fillTime: '', plate: '',
+      docNo: '', code: '', customer: '', deliveryDate: '', fillTime: '', plate: '',
       rows: rows, issuedBy: '', depotDriverName: '', depotDriverSigned: '',
       reasons: { urgent: false, company: false, computer: false, other: false },
       comments: '', sealNo: '', receiverName: '', customerDriverName: '',
@@ -102,7 +102,8 @@
       '.mod-manual .manual-list .manual-item-actions{display:flex;gap:5px;flex-shrink:0}',
       '.mod-manual .manual-paper{display:flex;flex-direction:column;min-height:297mm;padding:9mm 9mm 8mm;font-size:9.2pt;line-height:1.2;overflow-wrap:normal}',
       '.mod-manual .manual-paper *{box-sizing:border-box}',
-      '.mod-manual .manual-paper-header{text-align:center;font-size:8.6pt;line-height:1.18;font-weight:700}',
+      '.mod-manual .manual-paper-header{position:relative;text-align:center;font-size:8.6pt;line-height:1.18;font-weight:700;padding-left:18mm}',
+      '.mod-manual .manual-logo{position:absolute;left:0;top:0;width:15mm;height:21mm;object-fit:contain}',
       '.mod-manual .manual-paper-code{text-align:right;font-size:8pt;margin:2px 0 0}',
       '.mod-manual .manual-title{text-align:center;font-size:13pt;font-weight:700;margin:5px 0 3px}',
       '.mod-manual .manual-depot{text-align:center;font-size:8.6pt;font-weight:700;margin:0 0 4px}',
@@ -136,7 +137,7 @@
       '.mod-manual .manual-footer{margin-top:auto;padding-top:4px;text-align:center;font-weight:700;font-size:7.6pt;line-height:1.15}',
       '.mod-manual .manual-footer div+div{margin-top:2px}',
       '@media(max-width:1100px){.mod-manual .manual-workspace{grid-template-columns:minmax(0,1fr)}}',
-      '@media(max-width:860px){.mod-manual .manual-workspace{grid-template-columns:minmax(0,1fr)}.mod-manual .manual-paper{width:100%;min-height:0;padding:13px 10px;font-size:8pt}.mod-manual .manual-paper-header{font-size:7.6pt}.mod-manual .manual-paper-code{font-size:7pt}.mod-manual .manual-title{font-size:11pt}.mod-manual .manual-depot{font-size:7.5pt}.mod-manual .manual-meta{font-size:7.2pt;gap:3px 5px}.mod-manual .manual-paper-grid{font-size:6.3pt!important}.mod-manual .manual-paper-grid th,.mod-manual .manual-paper-grid td{padding:2px 1px!important}.mod-manual .manual-paper-grid tbody td{height:7mm}.mod-manual .manual-depot-fields,.mod-manual .manual-customer-fields{font-size:7pt}.mod-manual .manual-reason-paper{font-size:6.8pt;gap:2px 4px}.mod-manual .manual-note,.mod-manual .manual-comments,.mod-manual .manual-confirm{font-size:7pt}.mod-manual .manual-footer{font-size:6.7pt}.mod-manual .manual-fields{grid-template-columns:1fr}}',
+      '@media(max-width:860px){.mod-manual .manual-workspace{grid-template-columns:minmax(0,1fr)}.mod-manual .manual-paper{width:100%;min-height:0;padding:13px 10px;font-size:8pt}.mod-manual .manual-paper-header{font-size:7.6pt;padding-left:15mm}.mod-manual .manual-logo{width:12mm;height:17mm}.mod-manual .manual-paper-code{font-size:7pt}.mod-manual .manual-title{font-size:11pt}.mod-manual .manual-depot{font-size:7.5pt}.mod-manual .manual-meta{font-size:7.2pt;gap:3px 5px}.mod-manual .manual-paper-grid{font-size:6.3pt!important}.mod-manual .manual-paper-grid th,.mod-manual .manual-paper-grid td{padding:2px 1px!important}.mod-manual .manual-paper-grid tbody td{height:7mm}.mod-manual .manual-depot-fields,.mod-manual .manual-customer-fields{font-size:7pt}.mod-manual .manual-reason-paper{font-size:6.8pt;gap:2px 4px}.mod-manual .manual-note,.mod-manual .manual-comments,.mod-manual .manual-confirm{font-size:7pt}.mod-manual .manual-footer{font-size:6.7pt}.mod-manual .manual-fields{grid-template-columns:1fr}}',
       '@media print{body> :not(main){display:none!important}main>.screen:not(#screen-manual){display:none!important}.mod-manual .manual-workspace>div:not(.tnld-paper){display:none!important}.mod-manual .manual-entry,.mod-manual .manual-saved{display:none!important}.mod-manual .manual-workspace{display:block}.mod-manual .manual-paper{width:190mm;min-height:277mm;height:277mm;padding:0;font-size:8.4pt;line-height:1.12;border:0;box-shadow:none;margin:0;overflow:hidden}.mod-manual .manual-paper-header{font-size:8pt}.mod-manual .manual-paper-code{font-size:7.5pt}.mod-manual .manual-title{font-size:12pt;margin:3px 0 2px}.mod-manual .manual-depot{font-size:8pt;margin-bottom:2px}.mod-manual .manual-meta{font-size:7.6pt;margin:2px 0 3px;gap:2px 8px}.mod-manual .manual-section{font-size:8pt;margin:3px 0 2px}.mod-manual table.manual-paper-grid{font-size:6.7pt}.mod-manual .manual-paper-grid tbody td{height:6.3mm}.mod-manual .manual-depot-fields{font-size:7.5pt}.mod-manual .manual-reason-paper{font-size:7pt}.mod-manual .manual-comments,.mod-manual .manual-note,.mod-manual .manual-seal,.mod-manual .manual-confirm{font-size:7.3pt}.mod-manual .manual-customer-title{font-size:8pt;margin:3px 0 2px}.mod-manual .manual-customer-fields{font-size:7.1pt}.mod-manual .manual-footer{font-size:7pt}.mod-manual .paper-checkbox{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'
     ].join('\n');
     document.head.appendChild(css);
@@ -211,6 +212,9 @@
       var customerGroup = entrySection('ຂໍ້ມູນລູກຄ້າ / ການຈັດສົ່ງ');
       var fields = el('div', 'manual-fields');
       customerGroup.appendChild(fields);
+      addInput(fields, 'ເລກລະຫັດ Code TNLD', 'code');
+      addInput(fields, 'ຊື່ສາງ Depot', 'depot');
+      addInput(fields, 'ເລກທີ່ເອກະສານ Document No.', 'docNo');
       addInput(fields, 'ຊື່ລູກຄ້າ Customer\'s name', 'customer');
       addInput(fields, 'ສົ່ງສິນຄ້າວັນທີ Delivered date:', 'deliveryDate');
       addInput(fields, 'ເວລາເຕີມ Time Load:', 'fillTime');
@@ -301,13 +305,17 @@
       paper.textContent = '';
 
       var header = el('header', 'manual-paper-header');
+      var logo = el('img', 'manual-logo');
+      logo.src = 'assets/logos/pvoil-manual.png';
+      logo.alt = 'PVOIL';
+      header.appendChild(logo);
       header.appendChild(el('div', null, 'ບໍລິສັດ ເປໂຕຼຫວຽດນາມ ອອຍ ລາວ ຈໍາໜ່າຍພາຍໃນ ຈຳກັດຜູ້ດຽວ'));
-      header.appendChild(el('div', 'manual-paper-code', 'ເລກລະຫັດ Code TNLD'));
+      header.appendChild(el('div', 'manual-paper-code', 'ເລກລະຫັດ Code TNLD ' + (d.code || '')));
       header.appendChild(el('div', null, 'PETROVIETNAM OIL LAO PETROLEUM DOMESTIC TRADING SOLE CO.,LTD'));
       paper.appendChild(header);
 
       paper.appendChild(el('div', 'manual-title', 'ບົງມື MANAUL INVOICE'));
-      paper.appendChild(el('div', 'manual-depot', 'ສາງນ້ຳມັນ ເປໂຕຼຫວຽດນາມ ອອຍ ລາວ: ທ່ານາແລ້ງ PVOIL LAO THANALENG DEPOT'));
+      paper.appendChild(el('div', 'manual-depot', d.depot || ''));
 
       var meta = el('div', 'manual-meta');
       paperLabel(meta, 'ຊື່ລູກຄ້າ Customer\'s name', d.customer);
@@ -402,7 +410,7 @@
       doc.date = doc.deliveryDate || '';
       doc.dateISO = isoFromDate(doc.deliveryDate);
       doc.driver = doc.customerDriverName || '';
-      doc.depot = 'PVOIL LAO THANALENG DEPOT';
+      doc.depot = doc.depot || '';
       /* This paper has no price/total calculation; retain report fields without inventing values. */
       doc.litres30 = null;
       doc.litres15 = null;

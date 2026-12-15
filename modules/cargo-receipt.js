@@ -1,43 +1,43 @@
-﻿/* Round 18 L1: Cargo Receipt papers. The four papers follow docs/originals/cargo-*.md. */
+/* Round 18 L1: Cargo Receipt papers. The four papers follow docs/originals/cargo-*.md. */
 (function (global) {
   'use strict';
 
   var DEPOTS = {
     IRPC: {
-      label: 'IRPC', no: '1605/ PVO- Depot TNL', date: '12/12/2026',
+      label: 'IRPC', no: '', date: '',
       supplier: [
         'The IRPC PUBLIC COMPANY LIMITED',
         '555/2, Energy Complex, Building B, 9th Floor, Vibhavadi Rangsit Road, Chatuchak District,',
         'Bangkok 10900, Thailand.',
         'Tel: (038) 611-333,613-571-5'
-      ], po: 'As per Purchase order No: 4275/ PVOIL          Date: 07/11/2026',
+      ], po: '',
       filled: 'Regular 91'
     },
     BSRC: {
-      label: 'BSRC', no: '1538/ PVO-Depot TNL', date: '04/10/2026',
+      label: 'BSRC', no: '', date: '',
       supplier: [
         'Bangchak Sriracha Public Company Limited',
         'Head Office: 3195/21-29 Rama IV Road, Klong Ton, Klong Toey District, Bangkok 10110.',
         'Bangkok Office, VTT FL.22nd',
         'Tel.: +66(0)203358888 FAX: 02-335-8000'
-      ], po: 'As per Purchase order No: 4061/ PVOIL                      Date: 01/10/2026',
+      ], po: '',
       filled: 'Gasoil'
     },
     PTT: {
-      label: 'PTT', no: '1619/ PVO-Depot TNL', date: '12/12/2026',
+      label: 'PTT', no: '', date: '',
       supplier: [
         'The PTT oil and Retail Business Public Company Limited.',
         '555/2 Energy Complex Bldg. B, 12th FL., Vibhavadi Rangsit Rd., Chatuchak, Bangkok 10900.',
         'Tel: +66(0) 2196 5959 Public Company Registration No. / Tax ID. 0107561000013'
-      ], po: 'As per Purchase orders No: 4249/  PVOIL                 Date: 01/12/2026',
+      ], po: '',
       filled: 'Gasoil', remark: 'Remark: Cargo Receipt for PVOTNLD'
     },
     SPRC: {
-      label: 'SPRC', no: '1618/ PVO-Depot TNL', date: '12.12.2026',
+      label: 'SPRC', no: '', date: '',
       supplier: [
         'STAR FULE MARKETING LIMITED Head office: 19 TOWER 3, SCB Park, 7th floor Ratchapisek Road, Chatuchak, BANGKOK Thailand 10900.',
         'Tel.: +66(0)20783500'
-      ], po: 'As per Purchase order No: 4274 / PVOIL                    Date: 07/12/2026',
+      ], po: '',
       filled: 'Gasoil'
     }
   };
@@ -102,7 +102,8 @@
       '.cargo-receipt .cr-sum{font-size:13px;margin-top:12px;padding-top:8px;border-top:1px solid #d1d5db}',
       '.cargo-receipt .cr-sum b{display:block;margin-top:3px}',
       '.cargo-receipt .cr-saved{margin-top:16px;padding-top:12px;border-top:1px solid #d1d5db}.cargo-receipt .cr-saved h3{margin:0 0 8px;font-size:14px}.cargo-receipt .cr-saved-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #e5e7eb;padding:8px 0;font-size:12px}.cargo-receipt .cr-saved-actions{display:flex;gap:5px;flex-wrap:wrap}.cargo-receipt .cr-saved .cr-action{padding:5px 8px;font-size:12px}',
-      '.cargo-receipt .cr-paper-head{text-align:center;line-height:1.3}',
+      '.cargo-receipt .cr-paper-head{position:relative;text-align:center;line-height:1.3;padding-left:22mm}',
+      '.cargo-receipt .cr-logo{position:absolute;left:0;top:0;width:18mm;height:24mm;object-fit:contain}',
       '.cargo-receipt .cr-paper-head p{margin:0}',
       '.cargo-receipt .cr-company{font-size:12pt;font-weight:700}',
       '.cargo-receipt .cr-meta{text-align:right;margin:9px 0 4px;line-height:1.35}',
@@ -140,6 +141,7 @@
       var d = state.doc, meta = DEPOTS[state.id];
       paper.textContent = '';
       var head = el('div', 'cr-paper-head');
+      var logo = el('img', 'cr-logo'); logo.src = 'assets/logos/pvoil-cargo.jpg'; logo.alt = 'PVOIL'; head.appendChild(logo);
       text(head, null, 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ');
       text(head, null, 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ');
       text(head, null, '****************');
