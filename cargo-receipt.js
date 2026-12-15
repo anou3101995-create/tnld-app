@@ -138,7 +138,7 @@
       '.cargo-receipt .cr-po{margin:2mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-closing{margin-top:3mm}.cargo-receipt .cr-depot{text-align:right;margin:5mm 0 0;text-decoration:underline}',
       '@media print{.cargo-receipt .cr-paper{width:190mm;max-width:190mm;min-height:252mm;margin:0 auto}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}}',
       '@media(max-width:860px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}',
-      '@media print{.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}.cargo-receipt .cr-paper{width:100%}}'
+      '@media print{.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}.cargo-receipt .cr-paper{width:190mm;min-height:0;height:auto}}'
     ].join('\n');
     document.head.appendChild(css);
     if (!printHooksDone) {
@@ -147,7 +147,7 @@
         if (!document.querySelector('.cargo-receipt')) return;
         var page = document.getElementById('cargo-letter-page');
         if (!page) { page = el('style'); page.id = 'cargo-letter-page'; document.head.appendChild(page); }
-        page.textContent = '@page{size:letter portrait;margin:10mm}';
+        page.textContent = '@page{size:' + (state.id === 'IRPC' ? 'letter' : 'A4') + ' portrait;margin:10mm}';
       });
       global.addEventListener('afterprint', function () {
         var page = document.getElementById('cargo-letter-page'); if (page) page.remove();
