@@ -281,7 +281,7 @@
       addInput(customerFields, 'Date:', 'driverDate');
 
       var actions = el('div', 'manual-actions');
-      var printButton = el('button', 'manual-btn primary', 'ພິມເອກະສານ');
+      var printButton = el('button', 'manual-btn', 'ພິມເອກະສານ');
       printButton.type = 'button';
       printButton.addEventListener('click', function () { global.print(); });
       actions.appendChild(printButton);
