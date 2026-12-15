@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="paper.css">
 <style>
 .shell-note{color:#b42318;font-weight:600;padding:12px 0}.shell-report{display:block}.shell-report .screen-body{min-width:0}.shell-report .table-wrap{overflow-x:auto}
+.tabs-label{align-self:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a97a6;white-space:nowrap}
+@media(max-width:760px){.tabs{flex-wrap:wrap;gap:6px 14px;padding:0 14px}.tabs-label{font-size:10px}}
 @media(max-width:600px){.shell-report table{min-width:600px}}
 @media(max-width:760px){.head-actions{flex-wrap:wrap;row-gap:6px}.top{overflow-x:clip}html,body{max-width:100%;overflow-x:hidden}}
 </style>
@@ -48,6 +50,7 @@
   <button class="tab" data-module="invoice">ໃບຈ່າຍ / PVO</button>
   <button class="tab" data-module="manual">Manual Inv</button>
   <button class="tab" data-module="ho">HO ລາຍເດືອນ</button>
+  <button class="tab" data-module="io">ນຳເຂົ້າ / ສົ່ງອອກ</button>
   <button class="tab" data-module="report">ພາບລວມເອກະສານ</button>
 </nav>
 
@@ -448,6 +451,7 @@
   <section class="screen" id="screen-manual" hidden><div class="screen-body" id="body-manual"></div></section>
   <section class="screen shell-report" id="screen-report" hidden><div class="screen-body" id="body-report"></div></section>
   <section class="screen" id="screen-ho" hidden><div class="screen-body" id="body-ho"></div></section>
+  <section class="screen" id="screen-io" hidden><div class="screen-body" id="body-io"></div></section>
 </main>
 
 <footer class="foot">
@@ -463,10 +467,11 @@
 <script src="modules/manual-inv.js"></script>
 <script src="modules/report.js"></script>
 <script src="modules/ho.js"></script>
+<script src="modules/io.js"></script>
 <script>
 (function(){
   'use strict';
-  var modules = {cargo:'cargo',invoice:'invoice',manual:'manual',ho:'ho',report:'report'};
+  var modules = {cargo:'cargo',invoice:'invoice',manual:'manual',ho:'ho',io:'io',report:'report'};
   var mounted = {}, active = null;
   function findModule(id){
     var list=window.TNLD_MODULES||[];
@@ -476,10 +481,10 @@
   }
   function open(id){
     if(active&&active!==id){var old=findModule(active); if(old&&typeof old.unmount==='function'){try{old.unmount()}catch(e){}}}
-    document.querySelectorAll('.screen').forEach(function(el){el.hidden=true;});
+    document.querySelectorAll('.screen').forEach(function(el){el.hidden=true;el.classList.remove('is-print-target');});
     document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('is-active');});
     var screen=document.getElementById('screen-'+id), tab=document.querySelector('.tab[data-module="'+id+'"]');
-    if(screen) screen.hidden=false; if(tab) tab.classList.add('is-active');
+    if(screen){ screen.hidden=false; screen.classList.add('is-print-target'); } if(tab) tab.classList.add('is-active');
     var mod=findModule(id), root=document.getElementById('body-'+id);
     if(!mod||typeof mod.mount!=='function'){
       if(root&&!root.querySelector('.shell-note')){var note=document.createElement('div');note.className='shell-note';note.textContent='ໂມດູນນີ້ຍັງບໍ່ພ້ອມ';root.appendChild(note);}
@@ -487,6 +492,41 @@
     active=id; try{history.replaceState(null,'','#'+id)}catch(e){}
     window.scrollTo(0,0);
   }
+  (function(){
+    var nav=document.getElementById('tabs'); if(!nav) return;
+    function mkLabel(text){var s=document.createElement('span');s.className='tabs-label';s.textContent=text;return s;}
+    var frag=document.createDocumentFragment();
+    frag.appendChild(mkLabel('ເອກະສານ'));
+    ['cargo','invoice','manual','ho','io'].forEach(function(id){
+      var t=nav.querySelector('.tab[data-module="'+id+'"]'); if(t) frag.appendChild(t);
+    });
+    frag.appendChild(mkLabel('ຂໍ້ມູນ'));
+    [].slice.call(nav.querySelectorAll('.tab[data-screen]')).forEach(function(t){frag.appendChild(t);});
+    var rep=nav.querySelector('.tab[data-module="report"]'); if(rep) frag.appendChild(rep);
+    nav.innerHTML=''; nav.appendChild(frag);
+  })();
+  var LANDSCAPE = {ho:true};
+  function clearPrintMarks(){
+    document.querySelectorAll('.screen.is-print-target').forEach(function(el){el.classList.remove('is-print-target');});
+    var old=document.getElementById('print-page-rule'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  }
+  function markPrintTarget(){
+    clearPrintMarks();
+    var sec=document.querySelector('.screen:not([hidden])');
+    if(sec) sec.classList.add('is-print-target');
+    var style=document.createElement('style');
+    style.id='print-page-rule';
+    style.textContent='@media print{@page{size:A4 '+(active&&LANDSCAPE[active]?'landscape':'portrait')+';margin:10mm}}';
+    document.head.appendChild(style);
+  }
+  window.addEventListener('beforeprint',markPrintTarget);
+  window.addEventListener('afterprint',clearPrintMarks);
+  document.addEventListener('click',function(ev){
+    var tab=ev.target.closest('.tab[data-screen]'); if(!tab) return;
+    document.querySelectorAll('section.screen').forEach(function(el){el.hidden=true;el.classList.remove('is-print-target');});
+    document.querySelectorAll('.tab.is-active').forEach(function(el){el.classList.remove('is-active');});
+    tab.classList.add('is-active');
+  },true);
   document.addEventListener('click',function(ev){var tab=ev.target.closest('.tab[data-module]');if(!tab)return;ev.preventDefault();ev.stopImmediatePropagation();open(tab.getAttribute('data-module'));},true);
   window.addEventListener('DOMContentLoaded',function(){var hash=(location.hash||'').slice(1);if(modules[hash])open(hash);});
 })();

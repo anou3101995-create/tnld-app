@@ -163,3 +163,17 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
   .tnld-paper tr, .tnld-paper td, .tnld-paper th { page-break-inside: avoid; }
   .tnld-paper table { page-break-inside: auto; }
 }
+
+/* ---------- round 18: one paper per print, no cross-module leakage ---------- */
+@media print {
+  html body main > section.screen:not(.is-print-target) { display: none !important; }
+  html body #screen-cargo.is-print-target,
+  html body #screen-invoice.is-print-target,
+  html body #screen-manual.is-print-target,
+  html body #screen-ho.is-print-target,
+  html body #screen-report.is-print-target,
+  html body #screen-io.is-print-target { display: block !important; }
+  html body main > section.screen.is-print-target .screen-body { display: block !important; }
+  html body main > section.screen.is-print-target .tnld-paper { max-width: 190mm !important; }
+  html body main > section.screen.is-print-target .tnld-paper.p-landscape { max-width: 277mm !important; }
+}
