@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="paper.css">
 <style>
 .shell-note{color:#b42318;font-weight:600;padding:12px 0}.shell-report{display:block}.shell-report .screen-body{min-width:0}.shell-report .table-wrap{overflow-x:auto}
+.tabs-label{align-self:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a97a6;white-space:nowrap}
+@media(max-width:760px){.tabs{flex-wrap:wrap;gap:6px 14px;padding:0 14px}.tabs-label{font-size:10px}}
 @media(max-width:600px){.shell-report table{min-width:600px}}
 @media(max-width:760px){.head-actions{flex-wrap:wrap;row-gap:6px}.top{overflow-x:clip}html,body{max-width:100%;overflow-x:hidden}}
 </style>
@@ -36,11 +38,22 @@
 </header>
 
 <nav class="tabs" id="tabs" aria-label="ເອກະສານ">
+  <span class="tabs-label">ເອກະສານ</span>
   <button class="tab is-active" data-module="cargo">Cargo Receipt</button>
   <button class="tab" data-module="invoice">ໃບຈ່າຍ / PVO</button>
   <button class="tab" data-module="manual">Manual Inv</button>
   <button class="tab" data-module="ho">HO ລາຍເດືອນ</button>
   <button class="tab" data-module="io">ນຳເຂົ້າ / ສົ່ງອອກ</button>
+  <span class="tabs-label">ຂໍ້ມູນ</span>
+  <button class="tab" data-screen="dashboard">ພາບລວມ</button>
+  <button class="tab" data-screen="entry">ກອກຂໍ້ມູນ</button>
+  <button class="tab" data-screen="table">ຕາຕະລາງ</button>
+  <button class="tab" data-screen="gaps">ຂໍ້ມູນຂາດ</button>
+  <button class="tab" data-screen="export">ສຳຮອງ / CSV</button>
+  <button class="tab" data-screen="photos">ຮູບເອກະສານ</button>
+  <button class="tab" data-screen="guide">ຄູ່ມື ແລະ ສູດ</button>
+  <button class="tab" data-screen="supervisor">ຜູ້ດູແລ</button>
+  <button class="tab" data-module="report">ພາບລວມເອກະສານ</button>
 </nav>
 
 <main>
@@ -497,6 +510,12 @@
   }
   window.addEventListener('beforeprint',markPrintTarget);
   window.addEventListener('afterprint',clearPrintMarks);
+  document.addEventListener('click',function(ev){
+    var tab=ev.target.closest('.tab[data-screen]'); if(!tab) return;
+    document.querySelectorAll('section.screen').forEach(function(el){el.hidden=true;el.classList.remove('is-print-target');});
+    var old=document.getElementById('print-page-rule'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    active=null;
+  },true);
   document.addEventListener('click',function(ev){var tab=ev.target.closest('.tab[data-module]');if(!tab)return;ev.preventDefault();ev.stopImmediatePropagation();open(tab.getAttribute('data-module'));},true);
   window.addEventListener('DOMContentLoaded',function(){var hash=(location.hash||'').slice(1);open(modules[hash]?hash:'cargo');});
 })();
