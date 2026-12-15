@@ -255,7 +255,7 @@
     }
     function issuePaper(d) {
       var paper = el('div', 'tnld-paper p-issue-paper');
-      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-invoice.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
+      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-invoice-mark.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
       var depotIdentity = el('div', 'p-depot-identity');
       depotIdentity.appendChild(el('div', null, 'ສາງນໍ້າມັນພີວີອອຍ ປາກເຊ 1'));
       depotIdentity.appendChild(el('div', null, 'PVOILL LAO Pakse 01 Depot'));
@@ -357,7 +357,7 @@
     }
     function pvoPaper(d) {
       var paper = el('div', 'tnld-paper p-pvo-paper');
-      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-bol.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
+      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-bol-mark.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
       var company = el('div', 'p-company-block');
       company.appendChild(el('div', 'p-company-lo', 'ບໍລິສັດເປໂຕຣຫວຽດ ນາມ ອອຍ ລາວ ຈໍາກັດ'));
       company.appendChild(el('div', 'p-company-en', 'PETROVIETNAM OIL LAO COMPANY CO.,LTD'));
