@@ -1,19 +1,21 @@
-﻿/* Invoice / PVO module (round 17, L2).
- * Two documents on plain text sub-tabs: ໃບຈ່າຍນ້ຳມັນອອກສາງ and TNLD PVO Bill of Loading.
- * No price, VAT rate or coefficient is invented: every one is typed by the Owner. */
+﻿/* Invoice / PVO forms (round 18, lane L2).
+ * Paper text follows docs/originals/invoice-form.md and pvo-bill-of-loading.md.
+ * Existing invoice store keys and report-facing summary fields remain supported. */
 (function (global) {
   'use strict';
 
-  var COEF = { REGULAR: 0.00119, DIESEL: 0.00083, GASOIL: 0.00084 };
   var NF = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   var styleDone = false;
+  var ISSUE_PRODUCTS = [
+    { name: 'ແອັດຊັງທໍາມະດາ / Gasoiline', unit: 'ລິດ' },
+    { name: 'ກາຊວນ / Diesel', unit: 'ລິດ' }
+  ];
+  var PVO_NOTE = 'ເອກະສານສະບັບນີ້ ຕ້ອງນໍາສົ່ງໃຫ້ຕົວແທນຮັບນໍ້າມັນຂອງລູກຄ້າທີ່ ຈຸດຮັບ 1​ໃບ, ຂົນສົ່ງ 1 ໃບ ແລະ ສົ່ງກັບສາງນໍ້າມັນ 1 ໃບ';
 
   function fmt(n) { return n === null || n === undefined || isNaN(n) ? '—' : NF.format(n); }
   function num(v) {
-    if (v === null || v === undefined) return null;
-    var s = String(v).replace(/,/g, '').trim();
-    if (!s) return null;
-    var n = Number(s);
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    var n = Number(String(v).replace(/,/g, '').trim());
     return isFinite(n) ? n : null;
   }
   function el(tag, cls, text) {
@@ -22,15 +24,61 @@
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
   }
-  function isoFromDate(s) {
-    var m = String(s || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-    return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+  function blank(type) {
+    return {
+      type: type || 'issue', docNo: '', date: '', customer: '', origin: '', destination: '',
+      truck: '', driver: '', vatRate: '10', pvoNo: '', billNo: '', deliveryNo: '', invoiceNo: '',
+      saleOrderNo: '', expiredDate: '', transportMethod: '', api: '', sealNo: '', issueDate: '',
+      poNo: '', deliveryDate: '', transporter: '', plateNo: '', pksdNo: '', meterLitres: '',
+      amountWords: '', lines: [
+        { product: ISSUE_PRODUCTS[0].name, qty: '', price: '' },
+        { product: ISSUE_PRODUCTS[1].name, qty: '', price: '' }
+      ], pvoLines: [{ product: '', qty: '', price: '' }]
+    };
   }
-  function yearBad(s) {
-    var m = String(s || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-    return m && Number(m[3]) !== 2026 ? m[3] : null;
+  function normalize(doc) {
+    var d = doc || blank('issue');
+    if (!d.type) d.type = 'issue';
+    if (!Array.isArray(d.lines) || !d.lines.length) {
+      d.lines = [
+        { product: ISSUE_PRODUCTS[0].name, qty: '', price: '' },
+        { product: ISSUE_PRODUCTS[1].name, qty: '', price: '' }
+      ];
+    }
+    if (!Array.isArray(d.pvoLines) || !d.pvoLines.length) {
+      d.pvoLines = [{ product: d.product || '', qty: d.qty30 || '', price: d.unitPrice || '' }];
+    }
+    if (d.type === 'pvo') {
+      d.pvoNo = d.pvoNo || d.docNo || '';
+      d.customer = d.customer || '';
+      d.truck = d.truck || d.plateNo || '';
+      d.transporter = d.transporter || d.driver || '';
+      d.plateNo = d.plateNo || d.truck || '';
+      d.deliveryDate = d.deliveryDate || d.date || '';
+    }
+    if (d.vatRate === undefined || d.vatRate === null || d.vatRate === '') d.vatRate = '10';
+    return d;
   }
-  function coef(p) { return COEF[String(p || '').toUpperCase()] || null; }
+  function issueTotals(d) {
+    var subtotal = 0, any = false, qtyTotal = 0, hasQty = false;
+    d.lines.forEach(function (line) {
+      var q = num(line.qty), p = num(line.price);
+      if (q !== null) { qtyTotal += q; hasQty = true; }
+      if (q !== null && p !== null) { subtotal += q * p; any = true; }
+    });
+    var rate = num(d.vatRate);
+    var vat = any && rate !== null ? subtotal * rate / 100 : null;
+    return { qty: hasQty ? qtyTotal : null, subtotal: any ? subtotal : null, vat: vat, total: vat === null ? null : subtotal + vat };
+  }
+  function pvoTotals(d) {
+    var subtotal = 0, any = false, qtyTotal = 0, hasQty = false;
+    d.pvoLines.forEach(function (line) {
+      var q = num(line.qty), p = num(line.price);
+      if (q !== null) { qtyTotal += q; hasQty = true; }
+      if (q !== null && p !== null) { subtotal += q * p; any = true; }
+    });
+    return { qty: hasQty ? qtyTotal : null, total: any ? subtotal : null };
+  }
 
   function style() {
     if (styleDone || document.getElementById('mod-invoice-style')) return;
@@ -38,108 +86,87 @@
     var css = document.createElement('style');
     css.id = 'mod-invoice-style';
     css.textContent = [
-      '.mod-invoice{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--teal:#0f766e;font-size:15px;color:var(--ink)}',
-      '.mod-invoice .mi-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}',
-      '.mod-invoice h2{font-size:18px;margin:0 0 4px}',
-      '.mod-invoice .mi-sub{color:var(--mut);font-size:13px;margin:0 0 12px}',
-      '.mod-invoice .mi-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px}',
-      '.mod-invoice .mi-tab{background:none;border:0;padding:8px 0;font:inherit;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}',
-      '.mod-invoice .mi-tab[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--teal)}',
-      '.mod-invoice .mi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}',
-      '.mod-invoice label.mi-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}',
-      '.mod-invoice .mi-f input,.mod-invoice .mi-f select{padding:7px 9px;border:1px solid #d1d5db;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:#fff;min-width:0}',
-      '.mod-invoice .mi-f input.is-bad{border-color:#dc2626;background:#fef2f2}',
-      '.mod-invoice .mi-wrap{overflow-x:auto}',
-      '.mod-invoice table{border-collapse:collapse;width:100%;min-width:520px}',
-      '.mod-invoice th,.mod-invoice td{border-bottom:1px solid var(--line);padding:6px;text-align:left;font-size:13px}',
-      '.mod-invoice th{color:var(--mut);font-weight:600;white-space:nowrap}',
-      '.mod-invoice td input{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13px;min-width:64px}',
-      '.mod-invoice th.num,.mod-invoice td.num{text-align:right;font-variant-numeric:tabular-nums}',
-      '.mod-invoice .mi-total{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}',
-      '.mod-invoice .mi-box{border:1px solid var(--line);border-radius:8px;padding:10px}',
-      '.mod-invoice .mi-box span{display:block;color:var(--mut);font-size:12px}',
-      '.mod-invoice .mi-box strong{font-size:16px;font-variant-numeric:tabular-nums}',
-      '.mod-invoice .mi-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
-      '.mod-invoice .mi-btn{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}',
-      '.mod-invoice .mi-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}',
-      '.mod-invoice .mi-list{list-style:none;margin:0;padding:0}',
-      '.mod-invoice .mi-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}',
-      '.mod-invoice .mi-list small{color:var(--mut)}',
-      '.mod-invoice .mi-miss{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:#7c2d12}',
-      '.mod-invoice .mi-note{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px;font-size:13px;color:#7c2d12;margin-top:10px}',
-      '.mod-invoice .mi-chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;background:#475569}',
-      '.mod-invoice .mi-warn{background:#b45309}.mod-invoice .mi-info{background:#1d4ed8}.mod-invoice .mi-ok{background:#15803d}',
-      '.mod-invoice .mi-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}',
-      '.mod-invoice .mi-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:18px 18px 14px;color:#111827}',
-      '.mod-invoice .mi-sheet h3{font-size:16px;margin:0 0 2px}',
-      '.mod-invoice .mi-sheet .mi-doc-sub{font-size:12px;color:#4b5563;margin:0 0 12px}',
-      '.mod-invoice .mi-sheet table{width:100%;min-width:0;border-collapse:collapse}',
-      '.mod-invoice .mi-sheet th,.mod-invoice .mi-sheet td{border:1px solid #94a3b8;padding:5px 6px;font-size:12.5px}',
-      '.mod-invoice .mi-sheet th{background:#f1f5f9;color:#334155;font-weight:600;white-space:normal}',
-      '.mod-invoice .mi-sheet td.num{text-align:right;font-variant-numeric:tabular-nums}',
-      '.mod-invoice .mi-sheet .mi-hdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-bottom:12px;font-size:12.5px}',
-      '.mod-invoice .mi-sheet .mi-hdr b{font-weight:600;display:block;color:#111827}',
-      '.mod-invoice .mi-sheet .mi-hdr span{color:#4b5563}',
-      '.mod-invoice .mi-sheet .mi-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;font-size:12px;color:#4b5563;text-align:center}',
-      '.mod-invoice .mi-sheet .mi-sign div{border-top:1px solid #94a3b8;padding-top:6px;min-height:44px}',
-      '.mod-invoice .mi-sheet .mi-blank{color:#cbd5e1}',
-      '@media(max-width:900px){.mod-invoice .mi-split{grid-template-columns:1fr}}'
+      '.mod-invoice{--mi-ink:#17212b;--mi-muted:#596572;--mi-line:#d8dee5;--mi-teal:#0f766e;color:var(--mi-ink);font-size:15px}',
+      '.mod-invoice *{box-sizing:border-box}',
+      '.mod-invoice .mi-tabs{display:flex;gap:24px;border-bottom:1px solid var(--mi-line);margin:0 0 16px}',
+      '.mod-invoice .mi-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:9px 0 8px;color:var(--mi-muted);font:inherit;cursor:pointer}',
+      '.mod-invoice .mi-tab[aria-selected="true"]{color:var(--mi-ink);font-weight:700;border-bottom-color:var(--mi-teal)}',
+      '.mod-invoice .mi-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:18px;align-items:start}',
+      '.mod-invoice .mi-paper-side{min-width:0}',
+      '.mod-invoice .tnld-paper{width:100%;max-width:210mm;min-height:0;margin:0 auto 10px;padding:9mm 9mm 8mm;border-radius:0;font-size:9.5pt;line-height:1.28}',
+      '.mod-invoice .mi-paper-tools{display:flex;justify-content:flex-end;margin:0 auto 8px;max-width:210mm}',
+      '.mod-invoice .mi-print{border:0;border-radius:5px;background:#0f766e;color:#fff;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}',
+      '.mod-invoice .mi-form{min-width:0;background:#fff;border:1px solid #e1e6eb;border-radius:10px;padding:16px}',
+      '.mod-invoice .mi-form h2,.mod-invoice .mi-list-card h2{font-size:18px;margin:0 0 12px}',
+      '.mod-invoice .mi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}',
+      '.mod-invoice label.mi-field{display:flex;flex-direction:column;gap:4px;color:var(--mi-muted);font-size:13px;min-width:0}',
+      '.mod-invoice .mi-field input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:6px;padding:7px 8px;color:#17212b;background:#fff;font:inherit;font-size:14px}',
+      '.mod-invoice .mi-line-editor{margin-top:16px;overflow-x:auto}',
+      '.mod-invoice .mi-line-editor table{border-collapse:collapse;width:100%;min-width:400px}',
+      '.mod-invoice .mi-line-editor th,.mod-invoice .mi-line-editor td{border:1px solid #d8dee5;padding:5px;text-align:left;font-size:13px}',
+      '.mod-invoice .mi-line-editor input{width:100%;min-width:68px;border:1px solid #cbd5e1;border-radius:4px;padding:5px;font:inherit}',
+      '.mod-invoice .mi-line-editor .mi-num{text-align:right}',
+      '.mod-invoice .mi-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
+      '.mod-invoice .mi-action{border:1px solid #cbd5e1;border-radius:6px;background:white;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}',
+      '.mod-invoice .mi-action.primary{color:#fff;background:#0f766e;border-color:#0f766e;font-weight:700}',
+      '.mod-invoice .mi-list-card{margin-top:16px;background:#fff;border:1px solid #e1e6eb;border-radius:10px;padding:14px}',
+      '.mod-invoice .mi-saved{list-style:none;padding:0;margin:0}',
+      '.mod-invoice .mi-saved li{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid #e5e7eb;padding:9px 0}',
+      '.mod-invoice .mi-saved-actions{display:flex;gap:5px;flex-wrap:wrap}',
+      '.mod-invoice .p-company-block{text-align:center;line-height:1.24;margin:0 0 5px}',
+      '.mod-invoice .p-company-lo{font-size:11.5pt;font-weight:700}',
+      '.mod-invoice .p-company-en{font-size:10pt;font-weight:700}',
+      '.mod-invoice .p-company-address,.mod-invoice .p-company-contact{font-size:8.5pt}',
+      '.mod-invoice .p-issue-top{display:block;margin:2px 0 4px}',
+      '.mod-invoice .p-issue-header-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:baseline}',
+      '.mod-invoice .p-issue-field-right{display:grid;grid-template-columns:auto 1fr;column-gap:6px}',
+      '.mod-invoice .p-title{font-size:12pt;letter-spacing:0;margin:2px 0 1px}',
+      '.mod-invoice .p-subtitle{font-size:10pt;text-align:center;margin:0 0 6px}',
+      '.mod-invoice .p-row{display:grid;grid-template-columns:auto minmax(20px,1fr);gap:4px;align-items:baseline;margin:2px 0}',
+      '.mod-invoice .p-row .p-value{min-height:1em;border-bottom:1px dotted #6b7280;padding:0 3px;overflow-wrap:anywhere}',
+      '.mod-invoice .p-issue-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin:3px 0 6px}',
+      '.mod-invoice .p-issue-fields .p-wide{grid-column:1/-1}',
+      '.mod-invoice .p-grid{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8.4pt;line-height:1.2;margin:5px 0}',
+      '.mod-invoice .p-grid th,.mod-invoice .p-grid td{border:1px solid #111827;padding:3px 4px;vertical-align:middle;overflow-wrap:anywhere}',
+      '.mod-invoice .p-grid th{text-align:center;font-weight:700}',
+      '.mod-invoice .p-grid .p-center{text-align:center}',
+      '.mod-invoice .p-grid .p-right{text-align:right}',
+      '.mod-invoice .p-grid input{width:100%;border:0;border-bottom:1px dotted #777;background:transparent;text-align:right;font:inherit;padding:0 2px;min-width:0}',
+      '.mod-invoice .p-totals{width:63%;margin:5px 0 5px auto;font-size:8.8pt}',
+      '.mod-invoice .p-total-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,32%);gap:8px;padding:2px 0}',
+      '.mod-invoice .p-total-label{text-align:right;white-space:pre-line}',
+      '.mod-invoice .p-total-value{text-align:right;min-height:1.1em;border-bottom:1px dotted #6b7280;padding:0 3px}',
+      '.mod-invoice .p-foot-fields{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:5px;font-size:9pt}',
+      '.mod-invoice .p-signatures{margin-top:15px;text-align:center;font-size:8.3pt}',
+      '.mod-invoice .p-sign-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+      '.mod-invoice .p-sign-line{height:22px;border-bottom:1px dotted #374151;margin-bottom:3px}',
+      '.mod-invoice .p-sign-en{font-size:8pt}',
+      '.mod-invoice .p-pvo-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:start;margin:7px 0 3px;font-size:8.5pt}',
+      '.mod-invoice .p-pvo-top .p-depot{grid-row:1;grid-column:1}',
+      '.mod-invoice .p-pvo-top .p-pksd{grid-row:1;grid-column:3;text-align:right}',
+      '.mod-invoice .p-pvo-top .p-pvo-tel{grid-row:2;grid-column:1}',
+      '.mod-invoice .p-pvo-top .p-title-wrap{grid-row:2;grid-column:2;text-align:center}',
+      '.mod-invoice .p-pvo-top .p-title{white-space:nowrap;margin:0}',
+      '.mod-invoice .p-pvo-fields{margin:7px 0 5px;font-size:8.5pt}',
+      '.mod-invoice .p-pvo-data-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0 10px}',
+      '.mod-invoice .p-pvo-data-row.two{grid-template-columns:1fr 1fr}',
+      '.mod-invoice .p-pvo-en-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0 10px;font-size:8pt;margin-top:-1px}',
+      '.mod-invoice .p-pvo-en-row.two{grid-template-columns:1fr 1fr}',
+      '.mod-invoice .p-grand{font-weight:700}',
+      '.mod-invoice .p-meter-head{font-size:9pt;margin-top:7px}',
+      '.mod-invoice .p-meter-names{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center;margin:3px 0 8px;font-size:8.5pt}',
+      '.mod-invoice .p-meter-names div{border-bottom:1px dotted #6b7280;padding-bottom:4px}',
+      '.mod-invoice .p-meter-reading{display:flex;align-items:baseline;gap:8px;margin:3px 0;font-size:9pt}',
+      '.mod-invoice .p-meter-value{display:inline-block;min-width:75px;border-bottom:1px dotted #6b7280;text-align:center}',
+      '.mod-invoice .p-pvo-sign{margin-top:11px;text-align:center;font-size:7.7pt;line-height:1.25}',
+      '.mod-invoice .p-pvo-sign-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+      '.mod-invoice .p-pvo-sign-gap{height:16px}',
+      '.mod-invoice .p-note{border-top:1px solid #111827;margin-top:9px;padding-top:4px;font-size:8pt;line-height:1.25}',
+      '@media(max-width:900px){.mod-invoice .mi-layout{grid-template-columns:1fr}.mod-invoice .mi-form{grid-row:2}.mod-invoice .mi-paper-side{grid-row:1}}',
+      '@media(max-width:520px){.mod-invoice .mi-tabs{gap:16px}.mod-invoice .tnld-paper{padding:12px 9px;font-size:8.2pt}.mod-invoice .p-company-lo{font-size:10pt}.mod-invoice .p-company-en{font-size:8.7pt}.mod-invoice .p-grid{font-size:6.7pt}.mod-invoice .p-grid th,.mod-invoice .p-grid td{padding:2px}.mod-invoice .p-issue-fields{grid-template-columns:1fr;gap:0}.mod-invoice .p-issue-fields .p-wide{grid-column:auto}.mod-invoice .p-issue-top{gap:5px}.mod-invoice .p-signatures{gap:3px;font-size:6.5pt}.mod-invoice .p-sign-en{font-size:6.3pt}.mod-invoice .p-pvo-top{grid-template-columns:1fr 1.2fr .6fr;font-size:7pt}.mod-invoice .p-pvo-top .p-title{font-size:9pt}.mod-invoice .p-pvo-fields{font-size:7pt;gap:0 5px}.mod-invoice .p-pvo-sign{gap:3px;font-size:6pt}.mod-invoice .p-note{font-size:6.8pt}.mod-invoice .p-totals{width:75%}}',
+      '@media print{.mod-invoice .mi-layout{display:block}.mod-invoice .mi-form,.mod-invoice .mi-list-card,.mod-invoice .mi-tabs{display:none!important}.mod-invoice .mi-paper-side{display:block}.mod-invoice .mi-paper-tools{display:none!important}.mod-invoice .tnld-paper{width:190mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:8.4pt!important;line-height:1.19!important}.mod-invoice .p-grid{font-size:7.8pt!important}.mod-invoice .p-signatures{margin-top:10px}.mod-invoice .p-pvo-sign{margin-top:7px}.mod-invoice .p-note{margin-top:6px}}'
     ].join('\n');
     document.head.appendChild(css);
-  }
-
-  function blank(type) {
-    return {
-      type: type || 'issue', docNo: '', date: '', customer: '', origin: '', destination: '',
-      truck: '', driver: '', vatRate: '', pvoNo: '', billNo: '', deliveryNo: '', invoiceNo: '',
-      sealNo: '', product: 'REGULAR', qty30: '', density: '', temp: '', received30: '', remark: '',
-      lines: [
-        { product: 'REGULAR', qty: '', price: '' },
-        { product: 'DIESEL', qty: '', price: '' }
-      ]
-    };
-  }
-
-  function totals(d) {
-    var missing = [], qty = 0, seenQty = 0, subtotal = 0, priced = 0;
-    if (d.type === 'issue') {
-      d.lines.forEach(function (line, i) {
-        var q = num(line.qty), p = num(line.price);
-        if (q !== null) { qty += q; seenQty += 1; }
-        if (q !== null && p !== null) { subtotal += q * p; priced += 1; }
-        else if (q !== null) missing.push('ແຖວ ' + (i + 1) + ': ລາຄາ/ລິດ');
-      });
-      var vatRate = num(d.vatRate);
-      var vat = vatRate === null || !priced ? null : subtotal * vatRate / 100;
-      return {
-        qty: seenQty ? qty : null, subtotal: priced ? subtotal : null, vat: vat,
-        grand: vat === null ? null : subtotal + vat,
-        missing: missing.concat(baseMissing(d, true))
-      };
-    }
-    var q = num(d.qty30), r = num(d.received30);
-    var loss = q === null || r === null ? null : r - q;
-    var pct = loss === null || q === 0 ? null : loss / q * 100;
-    return { qty: q, subtotal: null, vat: null, grand: null, loss: loss, pct: pct, missing: baseMissing(d, false) };
-  }
-  function baseMissing(d, needCustomer) {
-    var m = [];
-    if (!d.docNo) m.push(d.type === 'issue' ? 'ເລກໃບຈ່າຍ' : 'ເລກ PVO');
-    if (!d.date) m.push('ວັນທີ');
-    if (!d.truck) m.push('ລົດ');
-    if (!d.driver) m.push('ຄົນຂັບ');
-    if (needCustomer && !d.customer) m.push('ລູກຄ້າ');
-    if (!d.origin) m.push('ຕົ້ນທາງ');
-    if (!d.destination) m.push('ປາຍທາງ');
-    if (d.type === 'pvo') {
-      if (!d.deliveryNo) m.push('Delivery no.');
-      if (!d.invoiceNo) m.push('Invoice no.');
-      if (num(d.qty30) === null) m.push('ລິດສົ່ງ 30°C');
-      if (num(d.received30) === null) m.push('ລິດຮັບ 30°C');
-      if (num(d.temp) === null) m.push('ອຸນຫະພູມ');
-      if (num(d.density) === null) m.push('ຄວາມໜາແໜ້ນ');
-    }
-    return m;
   }
 
   function mount(root) {
@@ -151,422 +178,410 @@
     style();
     root.classList.add('mod-invoice');
     root.textContent = '';
-
-    var state = { doc: blank('issue'), editingId: null, refs: [] };
-    var wrap = el('div');
-    root.appendChild(wrap);
-
-    var head = el('div', 'mi-card');
-    head.appendChild(el('h2', null, 'ໃບຈ່າຍ / PVO'));
-    head.appendChild(el('p', 'mi-sub', 'ສອງເອກະສານ: ໃບຈ່າຍນ້ຳມັນອອກສາງ ແລະ TNLD PVO Bill of Loading. ລາຄາ ແລະ VAT ກອກເອງ.'));
+    var state = { doc: blank('issue'), editingId: null, refs: {} };
     var tabs = el('div', 'mi-tabs');
-    head.appendChild(tabs);
-    wrap.appendChild(head);
+    var layout = el('div', 'mi-layout');
+    var paperSide = el('div', 'mi-paper-side');
+    var form = el('section', 'mi-form');
+    var listCard = el('section', 'mi-list-card');
+    root.appendChild(tabs);
+    root.appendChild(layout);
+    layout.appendChild(paperSide);
+    layout.appendChild(form);
+    root.appendChild(listCard);
 
-    var formCard = el('div', 'mi-card');
-    wrap.appendChild(formCard);
-    var listCard = el('div', 'mi-card');
-    wrap.appendChild(listCard);
-
-    function drawTabs() {
-      tabs.textContent = '';
-      [{ id: 'issue', label: 'ໃບຈ່າຍນ້ຳມັນອອກສາງ' }, { id: 'pvo', label: 'TNLD PVO Bill of Loading' }].forEach(function (t) {
-        var b = el('button', 'mi-tab', t.label);
-        b.type = 'button';
-        b.setAttribute('aria-selected', state.doc.type === t.id ? 'true' : 'false');
-        b.addEventListener('click', function () {
-          if (state.doc.type === t.id) return;
-          state.doc = blank(t.id);
-          state.editingId = null;
-          drawTabs(); drawForm(); drawList();
-        });
-        tabs.appendChild(b);
-      });
-    }
-
-    function field(parent, label, key, list) {
-      var l = el('label', 'mi-f');
-      l.appendChild(el('span', null, label));
-      var input;
-      if (list) {
-        input = el('select');
-        list.forEach(function (v) {
-          var o = el('option', null, v);
-          o.value = v;
-          if (state.doc[key] === v) o.selected = true;
-          input.appendChild(o);
-        });
-      } else {
-        input = el('input');
-        input.type = 'text';
-        input.value = state.doc[key] || '';
-      }
-      input.addEventListener('input', function () { state.doc[key] = input.value; recalc(); });
-      input.addEventListener('change', function () { state.doc[key] = input.value; recalc(); });
-      l.appendChild(input);
-      parent.appendChild(l);
+    function field(parent, label, key, value, onChange) {
+      var lab = el('label', 'mi-field');
+      lab.appendChild(el('span', null, label));
+      var input = el('input');
+      input.type = 'text';
+      input.value = value === undefined || value === null ? '' : value;
+      input.addEventListener('input', function () { onChange(input.value); renderPaper(); });
+      lab.appendChild(input);
+      parent.appendChild(lab);
       return input;
     }
+    function editField(grid, label, key, type) {
+      return field(grid, label, key, state.doc[key], function (value) { state.doc[key] = value; });
+    }
+    function labelValue(label, value, cls) {
+      var row = el('div', 'p-row' + (cls ? ' ' + cls : ''));
+      row.appendChild(el('span', null, label));
+      var val = el('span', 'p-value', value || '');
+      row.appendChild(val);
+      return row;
+    }
+    function issuePaper(d) {
+      var paper = el('div', 'tnld-paper');
+      var title = el('div', 'p-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ');
+      paper.appendChild(title);
+      paper.appendChild(el('div', 'p-subtitle', 'Stock Outbound'));
+      var top = el('div', 'p-issue-top');
+      function issueHeaderRow(leftText, label, value) {
+        var row = el('div', 'p-issue-header-row');
+        row.appendChild(el('div', null, leftText));
+        var right = el('div', 'p-issue-field-right');
+        right.appendChild(el('span', null, label));
+        right.appendChild(el('span', 'p-value', value || ''));
+        row.appendChild(right);
+        top.appendChild(row);
+      }
+      issueHeaderRow('ສາງນໍ້າມັນພີວີອອຍ ປາກເຊ 1', 'ເລກທີ/Doc No', d.docNo);
+      issueHeaderRow('PVOILL LAO Pakse 01 Depot', 'ວັນທີ/ Date', d.date);
+      paper.appendChild(top);
 
-    function drawForm() {
-      formCard.textContent = '';
-      var split = el('div', 'mi-split');
-      var sheet = el('div', 'mi-sheet');
-      var paper = el('div');
-      sheet.appendChild(paper);
-      var panel = el('div', 'mi-panel');
-      split.appendChild(sheet); split.appendChild(panel);
-      formCard.appendChild(split);
-      state.paper = paper;
+      var fields = el('div', 'p-issue-fields');
+      fields.appendChild(labelValue('Sale Order No.:', d.saleOrderNo));
+      fields.appendChild(labelValue('ວັນໝົດກໍານົດ/ Expired Date:', d.expiredDate));
+      var storage = labelValue('ສາງເບີກຈ່າຍ/ Storage:', 'ສາງຂາຍຜ່ານ (ປຕທ ລາວ ປາກເຊ)', 'p-wide');
+      fields.appendChild(storage);
+      fields.appendChild(labelValue('ຊື່້ລູກຄ້າ/ Customer Name:', d.customer, 'p-wide'));
+      fields.appendChild(labelValue('ທີ່ຢູ່/ Adress:', 'LAO PDR', 'p-wide'));
+      fields.appendChild(labelValue('ຮູບການຂົນສົ່ງ/ Transport Method:', d.transportMethod || 'ພະລັງລາວ'));
+      fields.appendChild(labelValue('ທະບຽນລົດ/ Vehicle No.', d.truck));
+      fields.appendChild(labelValue('ຊືື່ຄົນຂັບ/ Driver Name:', d.driver, 'p-wide'));
+      paper.appendChild(fields);
+
+      var table = el('table', 'p-grid p-issue-table');
+      table.innerHTML = '<colgroup><col style="width:8%"><col style="width:29%"><col style="width:11%"><col style="width:10%"><col style="width:22%"><col style="width:20%"></colgroup>';
+      var head = el('thead');
+      var la = el('tr');
+      ['ລ/ດ', 'ຊື່ວັດຖຸສິິນຄ້າ', 'ຈໍານວນ', 'ຫົວໜ່ວຍ', 'ລາຄາ ບໍ່ມີ ອມພ', 'ລວມເປັນເງີນ'].forEach(function (x) { var th = el('th', null, x); la.appendChild(th); });
+      head.appendChild(la);
+      var en = el('tr');
+      ['Sr', 'Description', 'Qty', 'Unit', 'Price W/o VAT', 'Amount'].forEach(function (x) { en.appendChild(el('th', null, x)); });
+      head.appendChild(en); table.appendChild(head);
+      var body = el('tbody');
+      d.lines = d.lines.slice(0, 2);
+      while (d.lines.length < 2) d.lines.push({ product: ISSUE_PRODUCTS[d.lines.length].name, qty: '', price: '' });
+      d.lines.forEach(function (line, i) {
+        line.product = ISSUE_PRODUCTS[i].name;
+        var tr = el('tr');
+        tr.appendChild(el('td', 'p-center', String(i + 1)));
+        tr.appendChild(el('td', null, ISSUE_PRODUCTS[i].name));
+        tr.appendChild(el('td', 'p-right', line.qty ? fmt(num(line.qty)) : ''));
+        tr.appendChild(el('td', 'p-center', ISSUE_PRODUCTS[i].unit));
+        tr.appendChild(el('td', 'p-right', line.price ? fmt(num(line.price)) : ''));
+        var q = num(line.qty), p = num(line.price);
+        tr.appendChild(el('td', 'p-right', q !== null && p !== null ? fmt(q * p) : ''));
+        body.appendChild(tr);
+      });
+      table.appendChild(body); paper.appendChild(table);
+
+      var totals = issueTotals(d);
+      var sums = el('div', 'p-totals');
+      function sumRow(label, value, strong) {
+        var row = el('div', 'p-total-row' + (strong ? ' p-grand' : ''));
+        row.appendChild(el('div', 'p-total-label', label));
+        row.appendChild(el('div', 'p-total-value', value === null ? '' : fmt(value)));
+        sums.appendChild(row);
+      }
+      sumRow('ລວມມູນຄ່າຂາຍບໍ່ມີອາກອນ', totals.subtotal, false);
+      sumRow('Total Amount W/O VAT', null, false);
+      sumRow('ອາກອນມູນຄ່າເພີ່ມ VAT (10%)', totals.vat, false);
+      sumRow('ລວມມູນຄ່າຂາຍທັງໝົດ', totals.total, true);
+      sumRow('Total Amount Include VAT', null, true);
+      paper.appendChild(sums);
+
+      var foot = el('div', 'p-foot-fields');
+      var words = labelValue('ຈໍານວນເງີນເປັນຕົວໜັງສື:', totals.total !== null ? d.amountWords : '');
+      words.classList.add('p-wide'); foot.appendChild(words);
+      foot.appendChild(labelValue('API:', d.api));
+      foot.appendChild(labelValue('Seal ID:', d.sealNo));
+      foot.appendChild(labelValue('ວັນທີ:', d.issueDate));
+      paper.appendChild(foot);
+
+      var signs = el('div', 'p-signatures');
+      var signaturePairs = [
+        ['ຜູ້ຮັບ', 'Customer'], ['ຜູ້ຂົນສົ່ງ', 'Driver'],
+        ['ຜູ້ອະນຸມັດ', 'Approval'], ['ຜູ້ອອກບີນ', 'Bill Issued']
+      ];
+      var lineRow = el('div', 'p-sign-row');
+      signaturePairs.forEach(function () { lineRow.appendChild(el('div', 'p-sign-line')); });
+      signs.appendChild(lineRow);
+      var laoSignRow = el('div', 'p-sign-row');
+      signaturePairs.forEach(function (pair) { laoSignRow.appendChild(el('div', null, pair[0])); });
+      signs.appendChild(laoSignRow);
+      var enSignRow = el('div', 'p-sign-row');
+      signaturePairs.forEach(function (pair) { enSignRow.appendChild(el('div', 'p-sign-en', pair[1])); });
+      signs.appendChild(enSignRow);
+      paper.appendChild(signs);
+      return paper;
+    }
+    function pvoPaper(d) {
+      var paper = el('div', 'tnld-paper');
+      var company = el('div', 'p-company-block');
+      company.appendChild(el('div', 'p-company-lo', 'ບໍລິສັດເປໂຕຣຫວຽດ ນາມ ອອຍ ລາວ ຈໍາກັດ'));
+      company.appendChild(el('div', 'p-company-en', 'PETROVIETNAM OIL LAO COMPANY CO.,LTD'));
+      company.appendChild(el('div', 'p-company-address', "143 Sithane Road, vientiane capital, Lao People's Democratic Republic"));
+      company.appendChild(el('div', 'p-company-contact', 'Tel: (+856) 21-214142 Fax: (+856) 21-215605'));
+      paper.appendChild(company);
+      var top = el('div', 'p-pvo-top');
+      var depot = el('div', 'p-depot', 'ສາງນ້ຳມັນພີວິອອຍລາວ ປາກເຊ');
+      top.appendChild(depot);
+      top.appendChild(el('div', 'p-pksd', 'PKSD no.: ' + (d.pksdNo || '')));
+      top.appendChild(el('div', 'p-pvo-tel', 'Tel: 031-212730'));
+      var title = el('div', 'p-title-wrap'); title.appendChild(el('div', 'p-title', 'ໃບຈ່າຍນ້ຳມັນອອກສາງ')); title.appendChild(el('div', 'p-subtitle', 'Bill Of Loading'));
+      top.appendChild(title);
+      paper.appendChild(top);
+
+      var fields = el('div', 'p-pvo-fields');
+      var fieldRow1 = el('div', 'p-pvo-data-row');
+      fieldRow1.appendChild(labelValue('ຊື່ລູກຄ້າ:', d.customer));
+      fieldRow1.appendChild(labelValue('ເລກທີ່ໃບສັ່ງ:', d.poNo));
+      fieldRow1.appendChild(labelValue('ວັນສົ່ງ:', d.deliveryDate || d.date));
+      fields.appendChild(fieldRow1);
+      var enRow1 = el('div', 'p-pvo-en-row');
+      ['Customer', 'PO No:', 'Delivery date:'].forEach(function (x) { enRow1.appendChild(el('div', null, x)); });
+      fields.appendChild(enRow1);
+      var fieldRow2 = el('div', 'p-pvo-data-row two');
+      fieldRow2.appendChild(labelValue('ຜູ້ຂົນສົ່ງ:', d.transporter || d.driver));
+      fieldRow2.appendChild(labelValue('ທະບຽນລົດ:', d.plateNo || d.truck));
+      fields.appendChild(fieldRow2);
+      var enRow2 = el('div', 'p-pvo-en-row two');
+      ['Transporter', 'Plate No'].forEach(function (x) { enRow2.appendChild(el('div', null, x)); });
+      fields.appendChild(enRow2);
+      paper.appendChild(fields);
+
+      var table = el('table', 'p-grid p-pvo-table');
+      table.innerHTML = '<colgroup><col style="width:8%"><col style="width:36%"><col style="width:21%"><col style="width:16%"><col style="width:19%"></colgroup>';
+      var thead = el('thead'), trh = el('tr');
+      ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)'].forEach(function (x) { trh.appendChild(el('th', null, x)); });
+      thead.appendChild(trh); table.appendChild(thead);
+      var tbody = el('tbody');
+      d.pvoLines.forEach(function (line, i) {
+        var tr = el('tr');
+        tr.appendChild(el('td', 'p-center', String(i + 1)));
+        tr.appendChild(el('td', null, line.product || ''));
+        tr.appendChild(el('td', 'p-right', line.qty ? fmt(num(line.qty)) : ''));
+        tr.appendChild(el('td', 'p-right', line.price ? fmt(num(line.price)) : ''));
+        var q = num(line.qty), p = num(line.price);
+        tr.appendChild(el('td', 'p-right', q !== null && p !== null ? fmt(q * p) : ''));
+        tbody.appendChild(tr);
+      });
+      var total = pvoTotals(d).total;
+      var totalRow = el('tr', 'p-grand');
+      var totalLabel = el('td', 'p-right', 'ລວມທັງມົດ (Grand Total)'); totalLabel.colSpan = 4;
+      totalRow.appendChild(totalLabel); totalRow.appendChild(el('td', 'p-right', total === null ? '—' : fmt(total)));
+      tbody.appendChild(totalRow); table.appendChild(tbody); paper.appendChild(table);
+
+      var meterNames = el('div', 'p-meter-names');
+      ['ສາງນ້ຳມັນ', 'ລູກຄ້າ', 'ຂົນສົ່ງ'].forEach(function (x) { meterNames.appendChild(el('div', null, x)); });
+      paper.appendChild(meterNames);
+      var received = el('div', 'p-meter-reading');
+      received.appendChild(el('span', null, 'ຈຳນວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ:'));
+      received.appendChild(el('span', 'p-meter-value', d.meterLitres || ''));
+      received.appendChild(el('span', null, 'ລິດ(Liter)'));
+      paper.appendChild(received);
+      paper.appendChild(el('div', null, '(Meter Readding)'));
+
+      var signatures = el('div', 'p-pvo-sign');
+      var pvoSignPairs = [
+        ['ຫົວໜ້າສາງ', 'Depot Sup/Ass'], ['ຜູ້ຮັບ', 'Receiver'],
+        ['ຜູ້ຂົນສົ່ງ', 'Driver'], ['ບັນຊີສາງ', 'Account of Depot']
+      ];
+      function pvoSignRow(values) {
+        var row = el('div', 'p-pvo-sign-row');
+        values.forEach(function (value) { row.appendChild(el('div', null, value)); });
+        signatures.appendChild(row);
+      }
+      pvoSignRow(pvoSignPairs.map(function (pair) { return pair[0]; }));
+      pvoSignRow(pvoSignPairs.map(function (pair) { return pair[1]; }));
+      signatures.appendChild(el('div', 'p-pvo-sign-gap'));
+      pvoSignRow(['ເວລາ:………..', 'ເວລາ:………..', 'ເວລາ:………..', 'ເວລາ:………..']);
+      pvoSignRow(['Time:', 'Time:', 'Time:', 'Time:']);
+      pvoSignRow(['ວັນທີ:………..', 'ວັນທີ:………..', 'ວັນທີ:………..', 'ວັນທີ:………..']);
+      pvoSignRow(['Date:', 'Date:', 'Date:', 'Date:']);
+      signatures.appendChild(el('div', 'p-pvo-sign-gap'));
+      pvoSignRow(['ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ']);
+      pvoSignRow(['Signature and name', 'Signature and name', 'Signature and name', 'Signature and name']);
+      paper.appendChild(signatures);
+      var note = el('div', 'p-note');
+      note.appendChild(el('strong', null, 'ໝາຍເຫດ:'));
+      note.appendChild(document.createTextNode(' ' + PVO_NOTE));
+      paper.appendChild(note);
+      return paper;
+    }
+    function renderPaper() {
+      paperSide.textContent = '';
+      var tools = el('div', 'mi-paper-tools');
+      var print = el('button', 'mi-print', 'ພິມເອກະສານ');
+      print.type = 'button';
+      print.addEventListener('click', function () { global.print(); });
+      tools.appendChild(print); paperSide.appendChild(tools);
+      paperSide.appendChild(state.doc.type === 'issue' ? issuePaper(state.doc) : pvoPaper(state.doc));
+      if (state.totalSummary) {
+        if (state.doc.type === 'issue') {
+          var t = issueTotals(state.doc);
+          state.totalSummary.textContent = 'Total Amount W/O VAT: ' + (t.subtotal === null ? '—' : fmt(t.subtotal)) + ' · VAT (' + (num(state.doc.vatRate) === null ? '—' : fmt(num(state.doc.vatRate))) + '%): ' + (t.vat === null ? '—' : fmt(t.vat)) + ' · Total Amount Include VAT: ' + (t.total === null ? '—' : fmt(t.total));
+        } else {
+          var pt = pvoTotals(state.doc).total;
+          state.totalSummary.textContent = 'Grand Total: ' + (pt === null ? '—' : fmt(pt));
+        }
+      }
+    }
+    function updateAliases() {
       var d = state.doc;
-      panel.appendChild(el('h2', null, d.type === 'issue' ? 'ໃບຈ່າຍ: ' + (d.docNo || '—') : 'PVO: ' + (d.pvoNo || '—')));
+      if (d.type === 'issue') {
+        d.litres30 = issueTotals(d).qty;
+        d.dateISO = '';
+      } else {
+        var t = pvoTotals(d);
+        d.docNo = d.pvoNo || '';
+        d.date = d.deliveryDate || d.date || '';
+        d.truck = d.plateNo || d.truck || '';
+        d.driver = d.transporter || d.driver || '';
+        d.product = d.pvoLines[0] ? d.pvoLines[0].product : '';
+        d.qty30 = t.qty;
+        d.litres30 = t.qty;
+        d.dateISO = '';
+      }
+    }
+    function drawForm() {
+      form.textContent = '';
+      var d = state.doc;
+      form.appendChild(el('h2', null, d.type === 'issue' ? 'ໃບຈ່າຍ' : 'PVO Bill of Loading'));
       var grid = el('div', 'mi-grid');
       if (d.type === 'issue') {
-        field(grid, 'ເລກໃບຈ່າຍ', 'docNo');
-        var di = field(grid, 'ວັນທີ (d.m.yyyy)', 'date');
-        field(grid, 'ລູກຄ້າ', 'customer');
-        field(grid, 'ຕົ້ນທາງ', 'origin');
-        field(grid, 'ປາຍທາງ', 'destination');
-        field(grid, 'ລົດ', 'truck');
-        field(grid, 'ຄົນຂັບ', 'driver');
-        field(grid, 'VAT %', 'vatRate');
-        di.addEventListener('input', function () { di.classList.toggle('is-bad', !!yearBad(d.date)); });
+        editField(grid, 'ເລກທີ/Doc No', 'docNo');
+        editField(grid, 'ວັນທີ/ Date', 'date');
+        editField(grid, 'Sale Order No.:', 'saleOrderNo');
+        editField(grid, 'ວັນໝົດກໍານົດ/ Expired Date:', 'expiredDate');
+        editField(grid, 'ຊື່້ລູກຄ້າ/ Customer Name:', 'customer');
+        editField(grid, 'ຮູບການຂົນສົ່ງ/ Transport Method:', 'transportMethod');
+        editField(grid, 'ທະບຽນລົດ/ Vehicle No.', 'truck');
+        editField(grid, 'ຊືື່ຄົນຂັບ/ Driver Name:', 'driver');
+        editField(grid, 'VAT rate (%) — default 10', 'vatRate');
+        editField(grid, 'Amount in words', 'amountWords');
+        editField(grid, 'API:', 'api');
+        editField(grid, 'Seal ID:', 'sealNo');
+        editField(grid, 'ວັນທີ:', 'issueDate');
       } else {
-        field(grid, 'ເລກ PVO', 'pvoNo');
-        field(grid, 'Bill of Lading', 'billNo');
-        field(grid, 'Delivery no.', 'deliveryNo');
-        field(grid, 'Invoice no.', 'invoiceNo');
-        field(grid, 'ວັນທີ (d.m.yyyy)', 'date');
-        field(grid, 'ລົດ', 'truck');
-        field(grid, 'ຄົນຂັບ', 'driver');
-        field(grid, 'ຕົ້ນທາງ', 'origin');
-        field(grid, 'ປາຍທາງ', 'destination');
-        field(grid, 'Seal no.', 'sealNo');
-        field(grid, 'ສິນຄ້າ', 'product', ['REGULAR', 'DIESEL', 'GASOIL']);
-        field(grid, 'ລິດສົ່ງ 30°C', 'qty30');
-        field(grid, 'ຄວາມໜາແໜ້ນ (kg/l)', 'density');
-        field(grid, 'ອຸນຫະພູມ °C', 'temp');
-        field(grid, 'ລິດຮັບ 30°C', 'received30');
-        field(grid, 'ໝາຍເຫດ', 'remark');
+        editField(grid, 'PKSD no.:', 'pksdNo');
+        editField(grid, 'ຊື່ລູກຄ້າ: / Customer', 'customer');
+        editField(grid, 'ເລກທີ່ໃບສັ່ງ: / PO No:', 'poNo');
+        editField(grid, 'ວັນສົ່ງ: / Delivery date:', 'deliveryDate');
+        editField(grid, 'ຜູ້ຂົນສົ່ງ: / Transporter', 'transporter');
+        editField(grid, 'ທະບຽນລົດ: / Plate No', 'plateNo');
+        editField(grid, 'ຈຳນວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ (Meter):', 'meterLitres');
       }
-      panel.appendChild(grid);
-
-      if (d.type === 'issue') {
-        panel.appendChild(el('h3', null, 'ລາຍການສິນຄ້າ'));
-        var wrapT = el('div', 'mi-wrap');
-        var t = el('table');
-        var thead = el('thead'), trh = el('tr');
-        ['#', 'ສິນຄ້າ', 'ລິດ 30°C', 'ລາຄາ/ລິດ (₭)', 'Amount (₭)'].forEach(function (x, i) {
-          trh.appendChild(el('th', i >= 2 ? 'num' : '', x));
-        });
-        thead.appendChild(trh); t.appendChild(thead);
-        var tbody = el('tbody');
-        state.refs = [];
-        d.lines.forEach(function (line, i) {
-          var tr = el('tr');
-          tr.appendChild(el('td', null, String(i + 1)));
-          var tdP = el('td');
-          var sel = el('select');
-          ['REGULAR', 'DIESEL', 'GASOIL'].forEach(function (p) {
-            var o = el('option', null, p); o.value = p; if (line.product === p) o.selected = true; sel.appendChild(o);
-          });
-          sel.addEventListener('change', function () { line.product = sel.value; recalc(); });
-          tdP.appendChild(sel); tr.appendChild(tdP);
-          var ref = {};
-          ref.qty = (function () {
-            var td = el('td', 'num'); var inp = el('input');
-            inp.value = line.qty || ''; inp.inputMode = 'decimal';
-            inp.addEventListener('input', function () { line.qty = inp.value; recalc(); });
-            td.appendChild(inp); tr.appendChild(td); return inp;
-          })();
-          ref.price = (function () {
-            var td = el('td', 'num'); var inp = el('input');
-            inp.value = line.price || ''; inp.inputMode = 'decimal';
-            inp.addEventListener('input', function () { line.price = inp.value; recalc(); });
-            td.appendChild(inp); tr.appendChild(td); return inp;
-          })();
-          ref.amount = el('td', 'num');
-          tr.appendChild(ref.amount);
-          state.refs.push(ref);
-          tbody.appendChild(tr);
-        });
-        t.appendChild(tbody); wrapT.appendChild(t); panel.appendChild(wrapT);
-        var add = el('button', 'mi-btn', '+ ເພີ່ມລາຍການ');
-        add.type = 'button';
-        add.addEventListener('click', function () { d.lines.push({ product: 'REGULAR', qty: '', price: '' }); drawForm(); });
-        panel.appendChild(add);
+      form.appendChild(grid);
+      var lines = el('div', 'mi-line-editor');
+      var table = el('table');
+      var thead = el('thead'), trh = el('tr');
+      (d.type === 'issue' ? ['Sr / Product', 'Qty', 'Unit', 'Price W/o VAT', 'Amount'] : ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)']).forEach(function (x) { trh.appendChild(el('th', null, x)); });
+      thead.appendChild(trh); table.appendChild(thead);
+      var tbody = el('tbody');
+      var activeLines = d.type === 'issue' ? d.lines : d.pvoLines;
+      activeLines.forEach(function (line, i) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, d.type === 'issue' ? (i + 1) + ' · ' + ISSUE_PRODUCTS[i].name : String(i + 1)));
+        if (d.type === 'pvo') {
+          var productCell = el('td');
+          var productInput = el('input'); productInput.value = line.product || '';
+          productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); renderPaper(); });
+          productCell.appendChild(productInput); tr.appendChild(productCell);
+        }
+        var qtyCell = el('td'), qtyInput = el('input'); qtyInput.inputMode = 'decimal'; qtyInput.value = line.qty || '';
+        qtyInput.addEventListener('input', function () { line.qty = qtyInput.value; updateAliases(); renderPaper(); });
+        qtyCell.appendChild(qtyInput); tr.appendChild(qtyCell);
+        if (d.type === 'issue') tr.appendChild(el('td', null, 'ລິດ'));
+        var priceCell = el('td'), priceInput = el('input'); priceInput.inputMode = 'decimal'; priceInput.value = line.price || '';
+        priceInput.addEventListener('input', function () { line.price = priceInput.value; renderPaper(); });
+        priceCell.appendChild(priceInput); tr.appendChild(priceCell);
+        var q = num(line.qty), p = num(line.price);
+        tr.appendChild(el('td', 'mi-num', q !== null && p !== null ? fmt(q * p) : '—'));
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); lines.appendChild(table); form.appendChild(lines);
+      if (d.type === 'pvo') {
+        var add = el('button', 'mi-action', '+ Add product line'); add.type = 'button';
+        add.addEventListener('click', function () { d.pvoLines.push({ product: '', qty: '', price: '' }); drawForm(); renderPaper(); });
+        form.appendChild(add);
       }
-
-      var totalBox = el('div', 'mi-total');
-      function box(label) {
-        var b = el('div', 'mi-box');
-        b.appendChild(el('span', null, label));
-        var s = el('strong', null, '—');
-        b.appendChild(s); totalBox.appendChild(b); return s;
-      }
-      state.tQty = box('ລວມ ລິດ 30°C');
-      if (d.type === 'issue') {
-        state.tSub = box('ລວມເງິນ');
-        state.tVat = box('VAT');
-        state.tGrand = box('ລວມທັງໝົດ');
-      } else {
-        state.tLoss = box('ສ່ວນຕ່າງ (loss / gain)');
-        state.t15 = box('ລິດ 15°C (ຄຳນວນ)');
-      }
-      sheet.appendChild(totalBox);
-      panel.appendChild(el('div', 'mi-note', 'ລາຄາ, VAT ແລະ ຄ່າທີ່ບໍ່ມີໃນເອກະສານ ບໍ່ຖືກເຕີມເອງ. ຊ່ອງທີ່ຂາດຈະຢູ່ໃນລາຍການຂ້າງລຸ່ມ.'));
-
-      var acts = el('div', 'mi-acts');
-      var save = el('button', 'mi-btn primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
+      state.totalSummary = el('p');
+      form.appendChild(state.totalSummary);
+      var actions = el('div', 'mi-form-actions');
+      var save = el('button', 'mi-action primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
       save.type = 'button';
       save.addEventListener('click', function () {
-        var tt = totals(state.doc);
-        var doc = JSON.parse(JSON.stringify(state.doc));
-        doc.id = state.editingId || undefined;
-        doc.litres30 = tt.qty;
-        doc.lossGain = tt.loss === undefined ? null : tt.loss;
-        doc.dateISO = isoFromDate(doc.date);
-        doc.docNo = doc.type === 'issue' ? doc.docNo : doc.pvoNo;
-        if (doc.litres30 !== null && doc.litres30 !== undefined) {
-          var a = coef(doc.product), t = num(doc.temp);
-          doc.litres15 = a && t !== null ? doc.litres30 * (1 - a * (t - 15)) : null;
+        updateAliases();
+        var copy = JSON.parse(JSON.stringify(state.doc));
+        copy.id = state.editingId || undefined;
+        if (copy.type === 'issue') {
+          copy.litres30 = issueTotals(copy).qty;
+          copy.dateISO = '';
         } else {
-          doc.litres15 = null;
+          var pt = pvoTotals(copy);
+          copy.docNo = copy.pvoNo || '';
+          copy.litres30 = pt.qty;
+          copy.qty30 = pt.qty;
+          copy.product = copy.pvoLines[0] ? copy.pvoLines[0].product : '';
+          copy.date = copy.deliveryDate || '';
+          copy.truck = copy.plateNo || '';
+          copy.driver = copy.transporter || '';
+          copy.dateISO = '';
         }
-        global.TNLDStore.save('invoice', doc);
+        copy.lossGain = null;
+        global.TNLDStore.save('invoice', copy);
         state.editingId = null;
-        drawList(); drawForm();
+        drawList(); drawForm(); renderPaper();
       });
-      var reset = el('button', 'mi-btn', 'ລ້າງຟອມ');
-      reset.type = 'button';
-      reset.addEventListener('click', function () { state.doc = blank(state.doc.type); state.editingId = null; drawForm(); });
-      var ex = el('button', 'mi-btn', 'ໃສ່ຕົວຢ່າງ');
-      ex.type = 'button';
-      ex.title = 'ຂໍ້ມູນຈາກເອກະສານ PHUTTHIPHONG 10.12.2026';
-      ex.addEventListener('click', function () {
-        state.doc = blank(state.doc.type);
-        state.doc.date = '10.12.2026';
-        if (state.doc.type === 'issue') {
-          state.doc.truck = '74-6474';
-          state.doc.origin = 'PHUTTHIPHONG';
-          state.doc.destination = 'THANALENG';
-          state.doc.lines = [{ product: 'REGULAR', qty: '', price: '' }];
-        } else {
-          state.doc.truck = '74-6474';
-          state.doc.deliveryNo = '7016211811';
-          state.doc.invoiceNo = '8804251541';
-          state.doc.origin = 'PHUTTHIPHONG';
-          state.doc.destination = 'THANALENG';
-        }
-        state.editingId = null;
-        drawForm();
+      var reset = el('button', 'mi-action', 'ລ້າງຟອມ'); reset.type = 'button';
+      reset.addEventListener('click', function () { state.doc = blank(state.doc.type); state.editingId = null; drawForm(); renderPaper(); });
+      actions.appendChild(save); actions.appendChild(reset); form.appendChild(actions);
+    }
+    function drawTabs() {
+      tabs.textContent = '';
+      [{ id: 'issue', label: 'ໃບຈ່າຍ' }, { id: 'pvo', label: 'PVO Bill of Loading' }].forEach(function (tab) {
+        var button = el('button', 'mi-tab', tab.label);
+        button.type = 'button'; button.setAttribute('aria-selected', state.doc.type === tab.id ? 'true' : 'false');
+        button.addEventListener('click', function () {
+          if (state.doc.type === tab.id) return;
+          state.doc = blank(tab.id); state.editingId = null;
+          drawTabs(); drawForm(); renderPaper(); drawList();
+        });
+        tabs.appendChild(button);
       });
-      acts.appendChild(save); acts.appendChild(reset); acts.appendChild(ex);
-      panel.appendChild(acts);
-
-      var miss = el('ul', 'mi-miss');
-      miss.id = 'mi-missing';
-      panel.appendChild(miss);
-      recalc();
     }
-
-    function renderSheet() {
-      var paper = state.paper;
-      if (!paper) return;
-      var d = state.doc, tt = totals(d);
-      paper.textContent = '';
-
-      if (d.type === 'issue') {
-        paper.appendChild(el('h3', null, 'ໃບຈ່າຍນ້ຳມັນອອກສາງ'));
-        paper.appendChild(el('p', 'mi-doc-sub', 'ຜູ້ຂາຍ · ລູກຄ້າ · ລາຍການສິນຄ້າ · ຍອດເງິນ'));
-        var hdr = el('div', 'mi-hdr');
-        function kv(label, value) {
-          var w = el('div');
-          w.appendChild(el('span', null, label));
-          var b = el('b', null, value || '·');
-          if (!value) b.className = 'mi-blank';
-          w.appendChild(b);
-          hdr.appendChild(w);
-        }
-        kv('ເລກໃບຈ່າຍ', d.docNo);
-        kv('ວັນທີ', d.date);
-        kv('ລູກຄ້າ', d.customer);
-        kv('ລົດ', d.truck);
-        kv('ຄົນຂັບ', d.driver);
-        kv('ຕົ້ນທາງ', d.origin);
-        kv('ປາຍທາງ', d.destination);
-        kv('VAT %', d.vatRate);
-        paper.appendChild(hdr);
-
-        var t = el('table');
-        var thead = el('thead'), trh = el('tr');
-        ['#', 'ສິນຄ້າ', 'ລິດ 30°C', 'ລາຄາ/ລິດ', 'Amount'].forEach(function (x, i) {
-          trh.appendChild(el('th', i >= 2 ? 'num' : '', x));
-        });
-        thead.appendChild(trh); t.appendChild(thead);
-        var tbody = el('tbody');
-        d.lines.forEach(function (line, i) {
-          var q = num(line.qty), p = num(line.price);
-          var tr = el('tr');
-          tr.appendChild(el('td', null, String(i + 1)));
-          tr.appendChild(el('td', null, line.product));
-          tr.appendChild(el('td', 'num', q === null ? '·' : fmt(q)));
-          tr.appendChild(el('td', 'num', p === null ? '·' : fmt(p)));
-          tr.appendChild(el('td', 'num', q !== null && p !== null ? fmt(q * p) : '·'));
-          tbody.appendChild(tr);
-        });
-        t.appendChild(tbody);
-        paper.appendChild(t);
-        paper.appendChild(el('p', 'mi-doc-sub',
-          'ລວມ ' + (tt.qty === null ? '·' : fmt(tt.qty) + ' ລິດ') +
-          ' · ເງິນ ' + (tt.subtotal === null ? '·' : fmt(tt.subtotal) + ' ₭') +
-          ' · VAT ' + (tt.vat === null ? '·' : fmt(tt.vat) + ' ₭') +
-          ' · ລວມທັງໝົດ ' + (tt.grand === null ? '·' : fmt(tt.grand) + ' ₭')));
-      } else {
-        paper.appendChild(el('h3', null, 'TNLD PVO · BILL OF LOADING'));
-        paper.appendChild(el('p', 'mi-doc-sub', 'ສົ່ງອອກ · ຮັບ · ສ່ວນຕ່າງ 30°C ແລະ 15°C'));
-        var hdr2 = el('div', 'mi-hdr');
-        function kv2(label, value) {
-          var w = el('div');
-          w.appendChild(el('span', null, label));
-          var b = el('b', null, value || '·');
-          if (!value) b.className = 'mi-blank';
-          w.appendChild(b);
-          hdr2.appendChild(w);
-        }
-        kv2('ເລກ PVO', d.pvoNo);
-        kv2('B/L', d.billNo);
-        kv2('Delivery no.', d.deliveryNo);
-        kv2('Invoice no.', d.invoiceNo);
-        kv2('ວັນທີ', d.date);
-        kv2('ລົດ', d.truck);
-        kv2('ຄົນຂັບ', d.driver);
-        kv2('ຕົ້ນທາງ', d.origin);
-        kv2('ປາຍທາງ', d.destination);
-        kv2('Seal no.', d.sealNo);
-        kv2('ສິນຄ້າ', d.product);
-        kv2('ຄວາມໜາແໜ້ນ', d.density);
-        kv2('ອຸນຫະພູມ', d.temp);
-        paper.appendChild(hdr2);
-
-        var a = coef(d.product), temp = num(d.temp), q = num(d.qty30);
-        var l15 = a && temp !== null && q !== null ? q * (1 - a * (temp - 15)) : null;
-        var t2 = el('table');
-        var th2 = el('thead'), tr2 = el('tr');
-        ['ລິດສົ່ງ 30°C', 'ລິດ 15°C (ຄຳນວນ)', 'ລິດຮັບ 30°C', 'ສ່ວນຕ່າງ', '%'].forEach(function (x) { tr2.appendChild(el('th', 'num', x)); });
-        th2.appendChild(tr2); t2.appendChild(th2);
-        var tb2 = el('tbody'), tr3 = el('tr');
-        tr3.appendChild(el('td', 'num', q === null ? '·' : fmt(q)));
-        tr3.appendChild(el('td', 'num', l15 === null ? '·' : fmt(l15)));
-        tr3.appendChild(el('td', 'num', num(d.received30) === null ? '·' : fmt(num(d.received30))));
-        tr3.appendChild(el('td', 'num', tt.loss === null ? '·' : fmt(tt.loss)));
-        tr3.appendChild(el('td', 'num', tt.pct === null ? '·' : fmt(tt.pct) + ' %'));
-        tb2.appendChild(tr3);
-        t2.appendChild(tb2);
-        paper.appendChild(t2);
-        if (d.remark) paper.appendChild(el('p', 'mi-doc-sub', 'ໝາຍເຫດ: ' + d.remark));
-      }
-
-      var sign = el('div', 'mi-sign');
-      ['ຜູ້ສົ່ງ', 'ຜູ້ຮັບ', 'ວັນທີ'].forEach(function (x) { sign.appendChild(el('div', null, x)); });
-      paper.appendChild(sign);
-    }
-
-    function recalc() {
-      var d = state.doc, tt = totals(d);
-      if (d.type === 'issue') {
-        d.lines.forEach(function (line, i) {
-          var ref = state.refs[i] || {};
-          var q = num(line.qty), p = num(line.price);
-          if (ref.amount) ref.amount.textContent = q !== null && p !== null ? fmt(q * p) : (q !== null ? 'ຂາດ' : '');
-        });
-        state.tQty.textContent = tt.qty === null ? '—' : fmt(tt.qty) + ' ລິດ';
-        state.tSub.textContent = tt.subtotal === null ? '—' : fmt(tt.subtotal) + ' ₭';
-        state.tVat.textContent = tt.vat === null ? '—' : fmt(tt.vat) + ' ₭';
-        state.tGrand.textContent = tt.grand === null ? '—' : fmt(tt.grand) + ' ₭';
-      } else {
-        state.tQty.textContent = tt.qty === null ? '—' : fmt(tt.qty) + ' ລິດ';
-        state.tLoss.textContent = tt.loss === null ? '—' : fmt(tt.loss) + ' ລິດ (' + fmt(tt.pct) + ' %)';
-        var a = coef(d.product), t = num(d.temp), q = num(d.qty30);
-        state.t15.textContent = a && t !== null && q !== null ? fmt(q * (1 - a * (t - 15))) + ' ລິດ' : '—';
-      }
-      var miss = document.getElementById('mi-missing');
-      if (miss) {
-        miss.textContent = '';
-        if (!tt.missing.length) miss.appendChild(el('li', null, 'ຄົບທຸກຊ່ອງທີ່ຈຳເປັນ'));
-        else tt.missing.slice(0, 12).forEach(function (m) { miss.appendChild(el('li', null, '· ' + m)); });
-      }
-      renderSheet();
-    }
-
     function drawList() {
       listCard.textContent = '';
       listCard.appendChild(el('h2', null, 'ເອກະສານທີ່ບັນທຶກແລ້ວ'));
       var docs = global.TNLDStore.list('invoice').slice().sort(function (a, b) {
         return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
       });
-      if (!docs.length) {
-        listCard.appendChild(el('p', 'mi-sub', 'ຍັງບໍ່ມີເອກະສານ.'));
-        return;
-      }
-      var ul = el('ul', 'mi-list');
-      var pairs = {};
-      docs.forEach(function (doc) {
-        if (doc.deliveryNo && doc.invoiceNo) {
-          var k = doc.deliveryNo + '|' + doc.invoiceNo;
-          pairs[k] = (pairs[k] || 0) + 1;
-        }
-      });
-      docs.forEach(function (doc) {
+      if (!docs.length) { listCard.appendChild(el('p', null, 'ຍັງບໍ່ມີເອກະສານ.')); return; }
+      var ul = el('ul', 'mi-saved');
+      docs.forEach(function (saved) {
         var li = el('li');
-        var left = el('div');
-        var name = doc.type === 'issue' ? 'ໃບຈ່າຍ ' + (doc.docNo || '—') : 'PVO ' + (doc.pvoNo || '—');
-        left.appendChild(el('div', null, name + ' · ' + (doc.date || 'ບໍ່ມີວັນທີ') + ' · ' + (doc.truck || 'ບໍ່ມີລົດ')));
-        var s = el('small', null, (doc.litres30 !== null && doc.litres30 !== undefined ? fmt(doc.litres30) + ' ລິດ' : '') +
-          (doc.deliveryNo ? ' · D ' + doc.deliveryNo : ''));
-        left.appendChild(s);
-        if (doc.deliveryNo && doc.invoiceNo && pairs[doc.deliveryNo + '|' + doc.invoiceNo] > 1) {
-          var warn = el('span', 'mi-chip mi-warn', 'Delivery+Invoice ຊ້ຳ');
-          warn.title = 'ມີເອກະສານອື່ນໃຊ້ Delivery/Invoice ຄູ່ດຽວກັນ';
-          left.appendChild(warn);
-        }
-        var right = el('div');
-        ['ເປີດ', 'ສຳເນົາ', 'ລຶບ'].forEach(function (label) {
-          var b = el('button', 'mi-btn', label);
-          b.type = 'button';
+        li.appendChild(el('div', null, (saved.type === 'issue' ? 'ໃບຈ່າຍ ' + (saved.docNo || '—') : 'PVO ' + (saved.pvoNo || saved.docNo || '—')) + ' · ' + (saved.date || '')));
+        var actions = el('div', 'mi-saved-actions');
+        [['ເປີດ', 'open'], ['ສຳເນົາ', 'copy'], ['ລຶບ', 'delete']].forEach(function (item) {
+          var b = el('button', 'mi-action', item[0]); b.type = 'button';
           b.addEventListener('click', function () {
-            if (label === 'ລຶບ') {
+            if (item[1] === 'delete') {
               if (!global.confirm('ລຶບເອກະສານນີ້?')) return;
-              global.TNLDStore.remove('invoice', doc.id);
-              if (state.editingId === doc.id) { state.doc = blank(state.doc.type); state.editingId = null; }
-            } else if (label === 'ສຳເນົາ') {
-              state.doc = JSON.parse(JSON.stringify(doc));
-              delete state.doc.id; delete state.doc.createdAt; delete state.doc.updatedAt;
-              state.doc.docNo = (state.doc.docNo || '') + '-copy';
-              state.editingId = null;
-              drawTabs(); drawForm();
-              return;
-            } else {
-              state.doc = JSON.parse(JSON.stringify(doc));
-              state.editingId = doc.id;
-              drawTabs(); drawForm();
-              return;
+              global.TNLDStore.remove('invoice', saved.id);
+              if (state.editingId === saved.id) { state.doc = blank(state.doc.type); state.editingId = null; drawForm(); renderPaper(); }
+              drawList(); return;
             }
-            drawList();
+            state.doc = normalize(JSON.parse(JSON.stringify(saved)));
+            state.doc.type = saved.type || 'issue';
+            state.editingId = item[1] === 'open' ? saved.id : null;
+            if (item[1] === 'copy') { delete state.doc.id; delete state.doc.createdAt; delete state.doc.updatedAt; }
+            drawTabs(); drawForm(); renderPaper();
+            root.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
-          right.appendChild(b);
+          actions.appendChild(b);
         });
-        li.appendChild(left); li.appendChild(right);
-        ul.appendChild(li);
+        li.appendChild(actions); ul.appendChild(li);
       });
       listCard.appendChild(ul);
     }
-
-    drawTabs(); drawForm(); drawList();
+    drawTabs(); drawForm(); renderPaper(); drawList();
   }
 
   function unmount() {}
-
   global.TNLD_MODULES = global.TNLD_MODULES || [];
   global.TNLD_MODULES.push({ id: 'invoice', label: 'ໃບຈ່າຍ / PVO', storeKind: 'invoice', mount: mount, unmount: unmount });
 })(window);
