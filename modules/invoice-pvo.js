@@ -95,7 +95,7 @@
       '.mod-invoice .mi-paper-side{min-width:0}',
       '.mod-invoice .tnld-paper{width:100%;max-width:210mm;min-height:0;margin:0 auto 10px;padding:9mm 9mm 8mm;border-radius:0;font-size:9.5pt;line-height:1.28}',
       '.mod-invoice .mi-paper-tools{display:flex;justify-content:flex-end;margin:0 auto 8px;max-width:210mm}',
-      '.mod-invoice .mi-print{border:0;border-radius:5px;background:#0f766e;color:#fff;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}',
+      '.mod-invoice .mi-print{border:1px solid #0f766e;border-radius:8px;background:transparent;color:#0f766e;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}',
       '.mod-invoice .mi-form{min-width:0;background:#fff;border:1px solid #e1e6eb;border-radius:10px;padding:16px}',
       '.mod-invoice .mi-form h2,.mod-invoice .mi-list-card h2{font-size:18px;margin:0 0 12px}',
       '.mod-invoice .mi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}',

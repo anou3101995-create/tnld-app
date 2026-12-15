@@ -35,20 +35,11 @@
   </div>
 </header>
 
-<nav class="tabs" id="tabs" aria-label="ເມນູຫຼັກ">
-  <button class="tab is-active" data-screen="dashboard">ພາບລວມ</button>
-  <button class="tab" data-screen="entry">ກອກຂໍ້ມູນ</button>
-  <button class="tab" data-screen="table">ຕາຕະລາງ</button>
-  <button class="tab" data-screen="gaps">ຂໍ້ມູນຂາດ</button>
-  <button class="tab" data-screen="export">ນຳເຂົ້າ / ສົ່ງອອກ</button>
-  <button class="tab" data-screen="photos">ຮູບເອກະສານ</button>
-  <button class="tab" data-screen="guide">ຄູ່ມື ແລະ ສູດ</button>
-  <button class="tab" data-screen="supervisor">ຜູ້ດູແລ</button>
-  <button class="tab" data-module="cargo">Cargo Receipt</button>
+<nav class="tabs" id="tabs" aria-label="ເອກະສານ">
+  <button class="tab is-active" data-module="cargo">Cargo Receipt</button>
   <button class="tab" data-module="invoice">ໃບຈ່າຍ / PVO</button>
   <button class="tab" data-module="manual">Manual Inv</button>
   <button class="tab" data-module="ho">HO ລາຍເດືອນ</button>
-  <button class="tab" data-module="report">ພາບລວມເອກະສານ</button>
 </nav>
 
 <main>
@@ -488,7 +479,7 @@
     window.scrollTo(0,0);
   }
   document.addEventListener('click',function(ev){var tab=ev.target.closest('.tab[data-module]');if(!tab)return;ev.preventDefault();ev.stopImmediatePropagation();open(tab.getAttribute('data-module'));},true);
-  window.addEventListener('DOMContentLoaded',function(){var hash=(location.hash||'').slice(1);if(modules[hash])open(hash);});
+  window.addEventListener('DOMContentLoaded',function(){var hash=(location.hash||'').slice(1);open(modules[hash]?hash:'cargo');});
 })();
 </script>
 </body>

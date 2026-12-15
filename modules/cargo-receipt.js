@@ -101,6 +101,7 @@
       '.cargo-receipt .cr-product strong{grid-column:1/-1;font-size:12px}',
       '.cargo-receipt .cr-sum{font-size:13px;margin-top:12px;padding-top:8px;border-top:1px solid #d1d5db}',
       '.cargo-receipt .cr-sum b{display:block;margin-top:3px}',
+      '.cargo-receipt .cr-saved{margin-top:16px;padding-top:12px;border-top:1px solid #d1d5db}.cargo-receipt .cr-saved h3{margin:0 0 8px;font-size:14px}.cargo-receipt .cr-saved-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #e5e7eb;padding:8px 0;font-size:12px}.cargo-receipt .cr-saved-actions{display:flex;gap:5px;flex-wrap:wrap}.cargo-receipt .cr-saved .cr-action{padding:5px 8px;font-size:12px}',
       '.cargo-receipt .cr-paper-head{text-align:center;line-height:1.3}',
       '.cargo-receipt .cr-paper-head p{margin:0}',
       '.cargo-receipt .cr-company{font-size:12pt;font-weight:700}',
@@ -124,7 +125,7 @@
     style();
     root.classList.add('cargo-receipt');
     root.textContent = '';
-    var state = { id: 'IRPC', doc: blankState('IRPC') };
+    var state = { id: 'IRPC', doc: blankState('IRPC'), editingId: null };
     var toolbar = el('div', 'cr-toolbar');
     root.appendChild(toolbar);
     var layout = el('div', 'cr-layout');
@@ -217,12 +218,54 @@
       summary.appendChild(el('b', null, 'Grand Total = ' + (sum ? money(sum) : '')));
       form.appendChild(summary);
       var actions = el('div', 'cr-toolbar');
-      var print = el('button', 'cr-action primary', 'ພິມເອກະສານ');
+      var save = el('button', 'cr-action primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
+      save.type = 'button'; save.addEventListener('click', function () {
+        var copy = JSON.parse(JSON.stringify(state.doc));
+        copy.id = state.editingId || undefined;
+        copy.depotId = state.id;
+        copy.kindLabel = 'Cargo Receipt';
+        global.TNLDStore.save('cargo', copy);
+        state.editingId = null;
+        renderForm(); renderPaper(); renderList();
+      });
+      actions.appendChild(save);
+      var print = el('button', 'cr-action', 'ພິມເອກະສານ');
       print.type = 'button'; print.addEventListener('click', function () { global.print(); });
       actions.appendChild(print);
       var reset = el('button', 'cr-action', 'ລ້າງຟອມ');
-      reset.type = 'button'; reset.addEventListener('click', function () { state.doc = blankState(state.id); renderForm(); renderPaper(); });
+      reset.type = 'button'; reset.addEventListener('click', function () { state.doc = blankState(state.id); state.editingId = null; renderForm(); renderPaper(); });
       actions.appendChild(reset); form.appendChild(actions);
+      renderList();
+    }
+    function renderList() {
+      var previous = form.querySelector('.cr-saved');
+      if (previous) previous.remove();
+      var card = el('section', 'cr-saved');
+      card.appendChild(el('h3', null, 'ບັນທຶກແລ້ວ'));
+      var docs = global.TNLDStore.list('cargo').slice().sort(function (a, b) {
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      });
+      if (!docs.length) { card.appendChild(el('p', null, 'ຍັງບໍ່ມີເອກະສານ.')); form.appendChild(card); return; }
+      docs.forEach(function (doc) {
+        var item = el('div', 'cr-saved-item'), label = el('div', null, (doc.depotId || 'Cargo') + ' · ' + (doc.no || '—'));
+        item.appendChild(label);
+        var buttons = el('div', 'cr-saved-actions');
+        [['ເປີດ', 'open'], ['ສຳເນົາ', 'copy'], ['ລຶບ', 'delete']].forEach(function (action) {
+          var button = el('button', 'cr-action', action[0]); button.type = 'button';
+          button.addEventListener('click', function () {
+            if (action[1] === 'delete') { if (!global.confirm('ລຶບເອກະສານນີ້?')) return; global.TNLDStore.remove('cargo', doc.id); renderList(); return; }
+            state.id = doc.depotId || 'IRPC';
+            state.doc = JSON.parse(JSON.stringify(doc));
+            state.editingId = action[1] === 'open' ? doc.id : null;
+            if (action[1] === 'copy') { delete state.doc.id; delete state.doc.createdAt; delete state.doc.updatedAt; }
+            Array.prototype.forEach.call(toolbar.querySelectorAll('.cr-tab'), function (tab) { tab.setAttribute('aria-selected', tab.textContent === DEPOTS[state.id].label ? 'true' : 'false'); });
+            renderForm(); renderPaper();
+          });
+          buttons.appendChild(button);
+        });
+        item.appendChild(buttons); card.appendChild(item);
+      });
+      form.appendChild(card);
     }
     function dTotal(products) {
       return products.reduce(function (sum, product) {
@@ -234,7 +277,7 @@
       var tab = el('button', 'cr-tab', DEPOTS[id].label);
       tab.type = 'button'; tab.setAttribute('aria-selected', id === state.id ? 'true' : 'false');
       tab.addEventListener('click', function () {
-        state.id = id; state.doc = blankState(id);
+        state.id = id; state.doc = blankState(id); state.editingId = null;
         Array.prototype.forEach.call(toolbar.querySelectorAll('.cr-tab'), function (button) { button.setAttribute('aria-selected', button.textContent === DEPOTS[id].label ? 'true' : 'false'); });
         renderForm(); renderPaper();
       });

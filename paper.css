@@ -107,16 +107,16 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
 }
 .paper-bar .paper-hint { color: var(--paper-muted); font-size: 12px; }
 .paper-print {
-  background: #0f766e;
-  color: #fff;
-  border: 0;
+  background: transparent;
+  color: var(--accent, #0f766e);
+  border: 1px solid currentColor;
   border-radius: 9px;
   padding: 9px 16px;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
-.paper-print:hover { background: #0d6a62; }
+.paper-print:hover { background: var(--accent-soft, #e6f4f2); }
 
 @media (max-width: 860px) {
   .tnld-paper {
@@ -135,31 +135,60 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
   @page { size: A4 portrait; margin: 10mm; }
 
   html, body { background: #fff !important; }
+  body > header, body > nav, body > footer { display: none !important; }
+  main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  main > * { display: none !important; }
+  main > .screen { display: none !important; }
+  main > .screen:not([hidden]) { display: block !important; }
+  main > .screen:not([hidden]) .screen-body { position: relative !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  main > .screen:not([hidden]) .screen-body > * { visibility: hidden !important; }
+  main > .screen:not([hidden]) .screen-body,
+  main > .screen:not([hidden]) .screen-body > .cr-layout,
+  main > .screen:not([hidden]) .screen-body > .mi-layout,
+  main > .screen:not([hidden]) .screen-body > .manual-workspace,
+  main > .screen:not([hidden]) .screen-body > .ho-layout,
+  main > .screen:not([hidden]) .cr-paper-area,
+  main > .screen:not([hidden]) .mi-paper-side,
+  main > .screen:not([hidden]) .ho-paper-area { visibility: visible !important; height: auto !important; min-height: 0 !important; }
+  main > .screen:not([hidden]) .cr-layout,
+  main > .screen:not([hidden]) .mi-layout,
+  main > .screen:not([hidden]) .manual-workspace,
+  main > .screen:not([hidden]) .ho-layout { height: auto !important; min-height: 0 !important; }
 
-  body * {
-    visibility: hidden !important;
-    box-shadow: none !important;
+  .tnld-paper, .tnld-paper * { visibility: visible !important; box-shadow: none !important; }
+  main > .screen:not([hidden]) .tnld-paper {
+    display: block !important;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 190mm !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
   }
 
-  .tnld-paper, .tnld-paper * {
-    visibility: visible !important;
+  .tnld-paper.p-landscape {
+    page: land;
+    width: 277mm !important;
   }
-
-  .tnld-paper {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 190mm;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .tnld-paper.p-landscape { width: 277mm; }
 
   .paper-bar, .paper-print, .tnld-paper .p-noprint { display: none !important; }
-
+  .cargo-receipt .cr-toolbar, .cargo-receipt .cr-form,
+  .mod-invoice .mi-tabs, .mod-invoice .mi-form, .mod-invoice .mi-list-card, .mod-invoice .mi-paper-tools,
+  .mod-manual .manual-entry, .mod-manual .manual-saved,
+  .mod-ho .ho-form-area, .mod-ho .ho-head, .mod-ho .ho-summary, .mod-ho .ho-list-card { display: none !important; }
+  .cargo-receipt .cr-layout, .mod-invoice .mi-layout, .mod-manual .manual-workspace, .mod-ho .ho-layout,
+  .cargo-receipt .cr-paper-area, .mod-invoice .mi-paper-side, .mod-ho .ho-paper-area { height: 0 !important; min-height: 0 !important; }
+  main > .screen:not([hidden]) .cr-layout,
+  main > .screen:not([hidden]) .mi-layout,
+  main > .screen:not([hidden]) .manual-workspace,
+  main > .screen:not([hidden]) .ho-layout,
+  main > .screen:not([hidden]) .cr-paper-area,
+  main > .screen:not([hidden]) .mi-paper-side,
+  main > .screen:not([hidden]) .ho-paper-area { height: auto !important; min-height: 0 !important; }
   .tnld-paper tr, .tnld-paper td, .tnld-paper th { page-break-inside: avoid; }
   .tnld-paper table { page-break-inside: auto; }
 }
