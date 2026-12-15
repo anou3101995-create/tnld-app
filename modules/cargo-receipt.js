@@ -44,6 +44,7 @@
   var ORDER = ['IRPC', 'BSRC', 'PTT', 'SPRC'];
   var PRODUCTS = ['Premium', 'Regular', 'Gasoil', 'Fuel Oil C'];
   var styleDone = false;
+  var printHooksDone = false;
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -116,10 +117,42 @@
       '.cargo-receipt .cr-paper .cr-num{text-align:right}',
       '.cargo-receipt .cr-remark{margin:10px 0 0;white-space:pre-wrap}',
       '.cargo-receipt .cr-depot{text-align:right;margin:0}',
+      '.cargo-receipt .cr-paper{box-sizing:border-box;width:190mm;max-width:190mm;min-height:252mm;padding:0;font:11pt/1.3 "Times New Roman",serif}',
+      '.cargo-receipt .cr-paper-head{padding:0 0 0 17mm;min-height:25mm;text-align:center;font-size:10pt}',
+      '.cargo-receipt .cr-logo{width:14mm;height:19mm;left:0;top:2mm}',
+      '.cargo-receipt .cr-meta{white-space:pre-line;text-align:right;line-height:1.25;margin:5mm 0 3mm}',
+      '.cargo-receipt .cr-title{text-decoration:underline;font-family:"Times New Roman",serif;font-size:14pt;margin:4mm 0 4mm}',
+      '.cargo-receipt .cr-intro{text-align:center;text-indent:10mm;margin:0 5mm 2mm}',
+      '.cargo-receipt .cr-buyer{text-align:center;font-weight:700;text-indent:8mm;margin:0 0 1mm}',
+      '.cargo-receipt .cr-address{text-align:center;white-space:pre-wrap;margin:0 0 3mm}',
+      '.cargo-receipt .cr-lead{text-indent:8mm;margin:0 0 2mm}',
+      '.cargo-receipt .cr-paper table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2mm}',
+      '.cargo-receipt .cr-paper th,.cargo-receipt .cr-paper td{border:0.45pt solid #aaa;padding:1.4mm 1.5mm;height:9mm;vertical-align:middle}',
+      '.cargo-receipt .cr-paper th{height:17mm;text-align:left;vertical-align:middle;font-weight:700}',
+      '.cargo-receipt .cr-paper th:nth-child(1){width:17%}.cargo-receipt .cr-paper th:nth-child(2){width:35%}.cargo-receipt .cr-paper th:nth-child(3){width:23%}.cargo-receipt .cr-paper th:nth-child(4){width:12%}.cargo-receipt .cr-paper th:nth-child(5){width:13%}',
+      '.cargo-receipt .cr-currency{display:block;font-weight:400}',
+      '.cargo-receipt .cr-product-name{display:inline-block;padding:0 .7mm}.cargo-receipt .cr-product-premium{background:#fff2a8}.cargo-receipt .cr-product-regular{background:#f4b0b0}.cargo-receipt .cr-product-gasoil{background:#d5d5d5}',
+      '.cargo-receipt .cr-paper tbody tr:nth-child(even){background:#f1f1f1}',
+      '.cargo-receipt .cr-paper .cr-total-label{text-align:right;font-weight:700}.cargo-receipt .cr-paper .cr-num{text-align:right}',
+      '.cargo-receipt .cr-remark{margin:5mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-remark-label{text-decoration:underline}',
+      '.cargo-receipt .cr-po{margin:2mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-closing{margin-top:3mm}.cargo-receipt .cr-depot{text-align:right;margin:5mm 0 0;text-decoration:underline}',
+      '@media print{.cargo-receipt .cr-paper{width:190mm;max-width:190mm;min-height:252mm;margin:0 auto}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}}',
       '@media(max-width:860px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}',
       '@media print{.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}.cargo-receipt .cr-paper{width:100%}}'
     ].join('\n');
     document.head.appendChild(css);
+    if (!printHooksDone) {
+      printHooksDone = true;
+      global.addEventListener('beforeprint', function () {
+        if (!document.querySelector('.cargo-receipt')) return;
+        var page = document.getElementById('cargo-letter-page');
+        if (!page) { page = el('style'); page.id = 'cargo-letter-page'; document.head.appendChild(page); }
+        page.textContent = '@page{size:letter portrait;margin:10mm}';
+      });
+      global.addEventListener('afterprint', function () {
+        var page = document.getElementById('cargo-letter-page'); if (page) page.remove();
+      });
+    }
   }
 
   function mount(root) {
@@ -154,20 +187,25 @@
       text(paper, 'cr-meta', 'No: ' + (d.no || '') + '\nDate: ' + (d.date || ''));
       text(paper, 'cr-title', 'CARGO RECEIPT CERTIFICATE');
       text(paper, 'cr-intro', 'We, the undersigned, acting on behalf of PETROVIETNAM OIL LAO declare having received the goods ordered in good condition in Thanaleng Depot, LAO P.D.R from');
-      text(paper, 'cr-supplier', d.supplier.join('\n'));
-      text(paper, null, 'The Description of goods is as follow:');
+      text(paper, 'cr-buyer', d.supplier[0] || '');
+      text(paper, 'cr-address', d.supplier.slice(1).join('\n'));
+      text(paper, 'cr-lead', 'The Description of goods is as follow:');
 
       var table = el('table', 'p-grid');
       var thead = el('thead'), hrow = el('tr');
-      ['LOCATION', 'DESCRIPTION', 'QUANTITIES IN LITRS', 'Unit Price (USD)', 'Amount (USD)'].forEach(function (label) { hrow.appendChild(el('th', null, label)); });
+      ['LOCATION', 'DESCRIPTION', 'QUANTITIES IN LITRS', 'Unit Price| (USD)', 'Amount| (USD)'].forEach(function (label) {
+        var th = el('th'); label.split('|').forEach(function (part, i) { if (i) th.appendChild(el('br')); th.appendChild(document.createTextNode(part)); }); hrow.appendChild(th);
+      });
       thead.appendChild(hrow); table.appendChild(thead);
       var body = el('tbody');
       d.products.forEach(function (product, index) {
         var row = el('tr');
         var amount = number(product.litres) === null || number(product.price) === null ? '' : money(number(product.litres) * number(product.price));
-        [index === 0 ? 'PVO-TNLD' : '', product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name, product.litres, product.price, amount].forEach(function (value, col) {
-          row.appendChild(el('td', col > 2 ? 'cr-num' : '', value || ''));
-        });
+        if (index === 0) row.appendChild(el('td', null, 'PVO-TNLD')).rowSpan = d.products.length + 2;
+        var desc = el('td');
+        var productName = product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name;
+        desc.appendChild(el('span', 'cr-product-name cr-product-' + product.name.toLowerCase().replace(/[^a-z]+/g, '-'), productName)); row.appendChild(desc);
+        [product.litres, product.price, amount].forEach(function (value) { row.appendChild(el('td', 'cr-num', value || '')); });
         body.appendChild(row);
       });
       var total = d.products.reduce(function (sum, product) {
@@ -176,8 +214,8 @@
       }, 0);
       function totalRow(label) {
         var row = el('tr', 'p-total');
-        row.appendChild(el('td', null, label));
-        row.appendChild(el('td', null, '')); row.appendChild(el('td', null, ''));
+        row.appendChild(el('td', 'cr-total-label', label));
+        row.appendChild(el('td', null, ''));
         row.appendChild(el('td', null, ''));
         row.appendChild(el('td', 'cr-num', total ? money(total) : ''));
         return row;
@@ -185,9 +223,14 @@
       body.appendChild(totalRow('Total Product ='));
       body.appendChild(totalRow('Grand Total ='));
       table.appendChild(body); paper.appendChild(table);
-      text(paper, 'cr-remark', d.remark);
-      text(paper, 'cr-remark', d.poNo || d.poDate ? 'As per Purchase order No: ' + d.poNo + '   Date: ' + d.poDate : '');
-      text(paper, 'cr-remark', 'We acknowledge receipt and confirmation on PVOIL’s good receipt.');
+      var remark = el('p', 'cr-remark');
+      var remarkText = d.remark || 'Remark: Cargo Receipt for PVO-TNLD';
+      var colon = remarkText.indexOf(':');
+      if (colon >= 0) { remark.appendChild(el('span', 'cr-remark-label', remarkText.slice(0, colon + 1))); remark.appendChild(document.createTextNode(remarkText.slice(colon + 1))); }
+      else remark.textContent = remarkText;
+      paper.appendChild(remark);
+      text(paper, 'cr-po', 'As per Purchase order No: ' + (d.poNo || '') + '   Date: ' + (d.poDate || ''));
+      text(paper, 'cr-closing', 'We acknowledge receipt and confirmation on PVOIL’s good receipt.');
       text(paper, 'cr-depot', 'THANALENG DEPOT');
     }
 
