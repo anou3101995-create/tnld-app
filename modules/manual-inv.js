@@ -43,7 +43,7 @@
       '.manual-module .mi-seal{color:#b42318;font-weight:700;margin:2mm 0}.manual-module .mi-customer-lines{display:grid;grid-template-columns:1fr 1fr;gap:2mm 12mm;margin-top:2mm}',
       '.manual-module .mi-customer-lines p{margin:1mm 0;white-space:nowrap}.manual-module .mi-footer{color:#b6cde0;text-align:center;font-size:7pt;margin-top:auto;padding-top:7mm}',
       '.manual-module .mi-form{max-width:210mm;margin:12px auto;background:#fff;border:1px solid #d9e0e7;border-radius:8px;padding:16px}.manual-module .manual-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}',
-      '@media print{.manual-module .doc-layout{display:block}.manual-module .mi-form{display:none!important}.manual-module .manual-paper{width:190mm!important;max-width:none!important;min-height:0!important;height:auto!important;zoom:.92;padding:6mm 10mm 5mm!important;margin:0 auto!important;box-shadow:none!important}.manual-module .mi-footer{margin-top:auto}}',
+      '@media print{.manual-module .doc-layout{display:block}.manual-module .mi-form{display:none!important}.manual-module .manual-paper{width:190mm!important;max-width:none!important;min-height:0!important;height:auto!important;zoom:.98;padding:6mm 10mm 5mm!important;margin:0 auto!important;box-shadow:none!important}.manual-module .mi-footer{margin-top:auto}}',
       '@media(max-width:700px){.manual-module .manual-paper{width:100%;min-height:0;padding:12px}.manual-module .mi-letterhead{grid-template-columns:18mm 1fr}.manual-module .mi-logo{width:17mm}.manual-module .mi-code{grid-column:2}.manual-module .mi-table{font-size:7pt}.manual-module .mi-reasons{grid-template-columns:1fr;gap:2mm}.manual-module .mi-customer-lines{grid-template-columns:1fr}.manual-module .mi-customer-lines p{white-space:normal}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -63,7 +63,7 @@
     function render() {
       paper.innerHTML = '';
       var head = e('div', 'mi-letterhead');
-      var logo = e('img', 'mi-logo'); logo.src = 'assets/logos/pvoil-manual.png'; logo.alt = 'PetroVietnam PV OIL'; head.appendChild(logo);
+      var logo = e('img', 'mi-logo'); logo.src = 'assets/logos/pvoil-invoice-mark.png'; logo.alt = 'PetroVietnam PV OIL'; head.appendChild(logo);
       var names = e('div'); names.appendChild(e('div', 'mi-head-lo', 'ບໍລິສັດ ເປໂຕຣຫວຽດນາມ ອອຍ ລາວ ຈໍາໜ່າຍພາຍໃນ ຈໍາກັດຜູ້ດຽວ'));
       names.appendChild(e('div', 'mi-head-en', 'PETROVIETNAM OIL LAO PETROLEUM DOMESTIC TRADING SOLE CO.,LTD'));
       head.appendChild(names); head.appendChild(e('div', 'mi-code', 'Code TNLD'));
