@@ -1,6 +1,7 @@
 /* HO monthly summary with the original monthly delivery register (round 18, lane L4). */
 (function (global) {
   'use strict';
+  var HO_SOURCE_DATE='10.11.2026';
   var POINTS=['NP','PTP','PWP','PRW','UCS','DSW','PAKSAN','PTTKm28'];
   var LOCATIONS=['TNLD','THKD','SVKD','PKSD','PVOIL LAO Head Office','OTHER______'];
   var NF=new Intl.NumberFormat('en-US',{maximumFractionDigits:2}),styleDone=false;
@@ -25,11 +26,11 @@
     '.mod-ho .tnld-paper .ho-code{text-align:right;margin:0 0 2mm}.mod-ho .tnld-paper .ho-company{margin:0 0 2mm}',
     '.mod-ho .tnld-paper .ho-people{display:block;margin:0 auto 2mm;width:100%}.mod-ho .tnld-paper .ho-person{margin:0 0 2mm}.mod-ho .tnld-paper .ho-person-line{white-space:normal;min-height:5mm}.mod-ho .tnld-paper .ho-location{margin:0 0 1mm;padding-left:12mm}',
     '.mod-ho .tnld-paper .ho-note{text-align:center;margin:5mm auto 3mm;max-width:235mm;font-size:8pt}.mod-ho .tnld-paper .ho-note-label{text-decoration:underline;margin-right:5mm}',
-    '.mod-ho .tnld-paper table.p-grid{width:79%;margin:0 auto;table-layout:fixed;font-size:7.2pt}',
+    '.mod-ho .tnld-paper table.p-grid{width:90%;margin:0 auto;table-layout:fixed;font-size:7.2pt}',
     '.mod-ho .tnld-paper table.p-grid th:nth-child(1){width:4%}.mod-ho .tnld-paper table.p-grid th:nth-child(2){width:8%}.mod-ho .tnld-paper table.p-grid th:nth-child(3){width:7%}.mod-ho .tnld-paper table.p-grid th:nth-child(4){width:40%}.mod-ho .tnld-paper table.p-grid th:nth-child(5){width:8%}.mod-ho .tnld-paper table.p-grid th:nth-child(6){width:7%}.mod-ho .tnld-paper table.p-grid th:nth-child(7){width:8%}.mod-ho .tnld-paper table.p-grid th:nth-child(8){width:8%}.mod-ho .tnld-paper table.p-grid th:nth-child(9){width:10%}',
     '.mod-ho .tnld-paper table.p-grid th{height:17mm!important;background:#dceaf4!important;padding:2mm 1mm!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mod-ho .tnld-paper table.p-grid td{height:5mm!important;padding:.6mm .8mm!important}',
     '.mod-ho .tnld-paper .ho-signatures{margin-top:auto;padding-top:8mm;gap:15mm}.mod-ho .tnld-paper .ho-sign-row{margin-top:2mm;justify-content:flex-start}.mod-ho .tnld-paper .ho-sign-row .ho-dots{height:4mm;flex:0 0 28mm;border-bottom:1px solid #111}.mod-ho .tnld-paper .ho-sign-date{display:flex;align-items:baseline;gap:2mm;margin-top:2mm}.mod-ho .tnld-paper .ho-sign-date .ho-dots{height:4mm;flex:0 0 28mm;border-bottom:1px solid #111}',
-    '@media print{.mod-ho .tnld-paper{width:252mm!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:8mm 8mm 5mm!important}.mod-ho .tnld-paper .ho-signatures{margin-top:8mm!important}.mod-ho .tnld-paper table.p-grid{width:79%!important}.mod-ho .tnld-paper table.p-grid th{height:17mm!important;background:#dceaf4!important}.mod-ho .tnld-paper table.p-grid td{height:5mm!important}}'
+    '@media print{.mod-ho .tnld-paper{width:277mm!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:12mm 8mm 5mm!important}.mod-ho .tnld-paper .ho-signatures{margin-top:8mm!important}.mod-ho .tnld-paper table.p-grid{width:90%!important}.mod-ho .tnld-paper table.p-grid th{height:17mm!important;background:#dceaf4!important}.mod-ho .tnld-paper table.p-grid td{height:5mm!important}}'
   ].join('\n');document.head.appendChild(s)}
   function emptyRows(){var a=[];for(var i=0;i<10;i++)a.push({sender:'',sentDate:'',details:'',receiver:'',receivedDate:'',checked:'',returnedDate:'',note:''});return a}
   function blank(){return{month:'',date:'',code:'',senderName:'',senderDept:'',senderPosition:'',senderLocation:'',receiverName:'',receiverDept:'',receiverPosition:'',receiverLocation:'',preparedName:'',preparedDate:'',receivedName:'',receivedDate:'',registerRows:emptyRows(),rows:POINTS.map(function(p){return{point:p,trips:'',qty30:'',qty15:'',lossAmb:'',loss30:''}})}}
