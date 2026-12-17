@@ -1,2 +1,28 @@
+/* Owner-requested Lao font, matching the existing main-branch foundation. */
+@font-face {
+  font-family: "Phetsarath OT";
+  src: url("assets/fonts/PhetsarathOT.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --font-doc: "Phetsarath OT", "Phetsarath", "Noto Sans Lao", "Saysettha OT", "Lao UI", system-ui, sans-serif;
+}
+html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, span, label, a, div {
+  font-family: var(--font-doc);
+}
+.cargo-receipt .cr-paper,
+.mod-invoice .tnld-paper {
+  font-family: var(--font-doc) !important;
+}
 @media print{@page{size:A4 portrait;margin:10mm}.p-landscape{width:277mm!important}.mod-ho .tnld-paper{width:277mm!important}[data-cargo-variant="IRPC"] .cr-paper{width:190mm!important}}.cr-paper{font-family:Tahoma,Arial,sans-serif;font-size:9.5pt}.mod-invoice .tnld-paper{font-family:DokChampaLocal,Calibri,Arial,sans-serif}.mod-ho .tnld-paper{font-family:Tahoma,Arial,sans-serif}.cr-paper .cr-company{font-weight:700}.doc-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}.doc-form{background:#fff;border:1px solid #d9e0e7;border-radius:8px;padding:16px}.doc-form h2{margin-top:0}.manual-paper{font-family:DokChampaLocal,Calibri,Arial,sans-serif;font-size:9pt}.manual-paper .mi-head,.manual-paper .mi-sub{text-align:center;font-weight:700;margin:2px 0}.manual-paper .mi-section{font-size:10pt;margin:12px 0 5px}.manual-paper .mi-note{border-top:1px solid #111;padding-top:6px}.manual-paper .mi-sign{margin-top:22px}.manual-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#667085}.field input{font:inherit;color:#18212b;border:1px solid #cbd5e1;border-radius:5px;padding:7px;min-width:0}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.primary{background:#0f766e;color:#fff;border-color:#0f766e}.saved{border-top:1px solid #e5e7eb;margin-top:16px;padding-top:12px;display:flex;gap:6px;flex-wrap:wrap}.saved h3{width:100%;margin:0}.io-panel{background:#fff;border:1px solid #d9e0e7;border-radius:8px;padding:20px}@media(max-width:980px){.doc-layout{grid-template-columns:1fr}.doc-form{order:2}}@media(max-width:600px){.manual-fields{grid-template-columns:1fr}}
 @media print{.cargo-receipt .cr-paper{width:190mm!important;min-height:252mm!important;height:auto!important;margin:0 auto!important}.manual-module .manual-paper{min-height:0!important;height:auto!important}.mod-ho .tnld-paper{min-height:0!important;height:auto!important}}
+
+/* Print signing space requested for the original A4 forms. */
+@media print {
+  .cargo-receipt .cr-sign-space { display: block; height: 22mm; min-height: 22mm; }
+  .mod-invoice .p-sign-line { display: block !important; }
+  .mod-invoice .p-pvo-sign-gap { height: 18mm !important; }
+  .mod-invoice .p-note { margin-top: 12mm !important; }
+}

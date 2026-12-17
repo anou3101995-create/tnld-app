@@ -147,12 +147,12 @@
       printHooksDone = true;
       global.addEventListener('beforeprint', function () {
         if (!document.querySelector('.cargo-receipt')) return;
-        var page = document.getElementById('cargo-letter-page');
-        if (!page) { page = el('style'); page.id = 'cargo-letter-page'; document.head.appendChild(page); }
-        page.textContent = '@page{size:' + (document.querySelector('.cargo-receipt').getAttribute('data-cargo-variant') === 'IRPC' ? 'letter' : 'A4') + ' portrait;margin:10mm}';
+        var page = document.getElementById('cargo-a4-page');
+        if (!page) { page = el('style'); page.id = 'cargo-a4-page'; document.head.appendChild(page); }
+        page.textContent = '@page{size:A4 portrait;margin:10mm}';
       });
       global.addEventListener('afterprint', function () {
-        var page = document.getElementById('cargo-letter-page'); if (page) page.remove();
+        var page = document.getElementById('cargo-a4-page'); if (page) page.remove();
       });
     }
   }
@@ -234,6 +234,9 @@
       paper.appendChild(remark);
       text(paper, 'cr-po', 'As per Purchase order No: ' + (d.poNo || '') + '   Date: ' + (d.poDate || ''));
       text(paper, 'cr-closing', 'We acknowledge receipt and confirmation on PVOIL’s good receipt.');
+      var signSpace = el('div', 'cr-sign-space');
+      signSpace.setAttribute('aria-hidden', 'true');
+      paper.appendChild(signSpace);
       text(paper, 'cr-depot', 'THANALENG DEPOT');
     }
 
