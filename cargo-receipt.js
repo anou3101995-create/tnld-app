@@ -165,7 +165,7 @@
         if (!document.querySelector('.cargo-receipt')) return;
         var page = document.getElementById('cargo-a4-page');
         if (!page) { page = el('style'); page.id = 'cargo-a4-page'; document.head.appendChild(page); }
-        page.textContent = '@page{size:A4 portrait;margin:10mm}';
+        page.textContent = document.querySelector('.cargo-receipt[data-cargo-variant="IRPC"]') ? '@page{size:Letter portrait;margin:10mm}' : '@page{size:A4 portrait;margin:10mm}';
       });
       global.addEventListener('afterprint', function () {
         var page = document.getElementById('cargo-a4-page'); if (page) page.remove();
