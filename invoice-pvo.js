@@ -101,6 +101,7 @@
       '.mod-invoice .mi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}',
       '.mod-invoice label.mi-field{display:flex;flex-direction:column;gap:4px;color:var(--mi-muted);font-size:13px;min-width:0}',
       '.mod-invoice .mi-field input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:6px;padding:7px 8px;color:#17212b;background:#fff;font:inherit;font-size:14px}',
+      '.mod-invoice .mi-records{margin-top:14px;padding:10px}.mod-invoice .mi-record-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:5px;margin:5px 0}.mod-invoice .mi-record-row select,.mod-invoice .mi-record-row input{min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:5px;font:inherit}',
       '.mod-invoice .mi-line-editor{margin-top:16px;overflow-x:auto}',
       '.mod-invoice .mi-line-editor table{border-collapse:collapse;width:100%;min-width:400px}',
       '.mod-invoice .mi-line-editor th,.mod-invoice .mi-line-editor td{border:1px solid #d8dee5;padding:5px;text-align:left;font-size:13px}',
@@ -245,6 +246,21 @@
     }
     function editField(grid, label, key, type) {
       return field(grid, label, key, state.doc[key], function (value) { state.doc[key] = value; });
+    }
+    function recordBook(parent) {
+      if (!global.TNLDStore || !global.TNLDStore.listRecords) return;
+      var box=el('section','mi-list-card mi-records'); box.appendChild(el('h2',null,'Saved records'));
+      [['customer','Customer','customer'],['seal','Seal ID','sealNo'],['vehicle','Vehicle','plateNo'],['driver','Driver','transporter'],['product','Product','product'],['supplier','Supplier','supplier']].forEach(function(item){
+        var row=el('div','mi-record-row'), select=document.createElement('select'), input=document.createElement('input');
+        select.setAttribute('aria-label',item[1]+' saved records'); var empty=el('option',null,'Select '+item[1]);empty.value='';select.appendChild(empty);
+        global.TNLDStore.listRecords(item[0]).forEach(function(r){var o=el('option',null,r.value);o.value=r.id;select.appendChild(o)});
+        input.placeholder='Add or edit '+item[1]; input.setAttribute('aria-label',item[1]+' record value');
+        var add=el('button','mi-action','Save'),del=el('button','mi-action','Delete'); add.type='button';del.type='button';
+        select.onchange=function(){var r=global.TNLDStore.listRecords(item[0]).find(function(x){return x.id===select.value});if(r)input.value=r.value};
+        add.onclick=function(){var r=global.TNLDStore.saveRecord(item[0],input.value,select.value||undefined);if(!r)return;var d=state.doc;if(item[2]==='product'){if(d.type==='pvo')d.pvoLines[0].product=r.value;else d.lines[0].product=r.value}else if(item[2]==='supplier'){d.origin=r.value}else d[item[2]]=r.value;drawForm();renderPaper()};
+        del.onclick=function(){if(select.value){global.TNLDStore.removeRecord(item[0],select.value);drawForm()}};
+        row.append(select,input,add,del);box.appendChild(row);
+      }); parent.appendChild(box);
     }
     function labelValue(label, value, cls) {
       var row = el('div', 'p-row' + (cls ? ' ' + cls : ''));
@@ -521,6 +537,7 @@
         editField(grid, 'ຈຳນວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ (Meter):', 'meterLitres');
       }
       form.appendChild(grid);
+      recordBook(form);
       var lines = el('div', 'mi-line-editor');
       var table = el('table');
       var thead = el('thead'), trh = el('tr');

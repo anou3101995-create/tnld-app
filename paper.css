@@ -21,6 +21,7 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
 
 /* Print signing space requested for the original A4 forms. */
 @media print {
+  .doc-form { display: none !important; }
   .cargo-receipt .cr-sign-space { display: block; height: 22mm; min-height: 22mm; }
   .mod-invoice .p-sign-line { display: block !important; }
   .mod-invoice .p-pvo-sign-gap { height: 18mm !important; }

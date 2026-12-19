@@ -79,6 +79,21 @@
     parent.appendChild(wrap);
     return input;
   }
+  function recordBook(parent, state) {
+    if (!global.TNLDStore || !global.TNLDStore.listRecords) return;
+    var box=el('section','cr-saved cr-records'); box.appendChild(el('h3',null,'Saved records'));
+    [['customer','Customer','customer'],['seal','Seal ID','sealId'],['vehicle','Vehicle','vehicle'],['driver','Driver','driver'],['product','Product','product'],['supplier','Supplier','supplier']].forEach(function(item){
+      var row=el('div','cr-record-row'), select=document.createElement('select'); select.setAttribute('aria-label',item[1]+' saved records');
+      var empty=el('option',null,'Select '+item[1]); empty.value=''; select.appendChild(empty);
+      global.TNLDStore.listRecords(item[0]).forEach(function(r){var o=el('option',null,r.value);o.value=r.id;select.appendChild(o)});
+      var input=document.createElement('input'); input.placeholder='Add or edit '+item[1]; input.setAttribute('aria-label',item[1]+' record value');
+      var add=el('button','cr-action','Save'), del=el('button','cr-action','Delete'); add.type='button';del.type='button';
+      select.onchange=function(){var r=global.TNLDStore.listRecords(item[0]).find(function(x){return x.id===select.value});if(!r)return;input.value=r.value};
+      add.onclick=function(){var r=global.TNLDStore.saveRecord(item[0],input.value,select.value||undefined);if(!r)return;if(item[2]==='supplier')state.supplier[0]=r.value;else if(item[2]==='product')state.products[0].name=r.value;else state[item[2]]=r.value;renderForm();renderPaper()};
+      del.onclick=function(){if(select.value){global.TNLDStore.removeRecord(item[0],select.value);renderForm()}};
+      row.append(select,input,add,del);box.appendChild(row);
+    }); parent.appendChild(box);
+  }
   function style() {
     if (styleDone || document.getElementById('cargo-receipt-style')) return;
     styleDone = true;
@@ -102,6 +117,7 @@
       '.cargo-receipt .cr-product strong{grid-column:1/-1;font-size:12px}',
       '.cargo-receipt .cr-sum{font-size:13px;margin-top:12px;padding-top:8px;border-top:1px solid #d1d5db}',
       '.cargo-receipt .cr-sum b{display:block;margin-top:3px}',
+      '.cargo-receipt .cr-record-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:4px;margin:5px 0}.cargo-receipt .cr-record-row select,.cargo-receipt .cr-record-row input{min-width:0;padding:5px;border:1px solid #9ca3af;border-radius:4px;font:inherit}.cargo-receipt .cr-record-row .cr-action{padding:5px 7px;font-size:11px}',
       '.cargo-receipt .cr-saved{margin-top:16px;padding-top:12px;border-top:1px solid #d1d5db}.cargo-receipt .cr-saved h3{margin:0 0 8px;font-size:14px}.cargo-receipt .cr-saved-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #e5e7eb;padding:8px 0;font-size:12px}.cargo-receipt .cr-saved-actions{display:flex;gap:5px;flex-wrap:wrap}.cargo-receipt .cr-saved .cr-action{padding:5px 8px;font-size:12px}',
       '.cargo-receipt .cr-paper-head{position:relative;text-align:center;line-height:1.3;padding-left:22mm}',
       '.cargo-receipt .cr-logo{position:absolute;left:0;top:0;width:18mm;height:24mm;object-fit:contain}',
@@ -262,6 +278,7 @@
         form.appendChild(row);
       });
       addField(form, 'Remark', state.doc.remark, function (v) { state.doc.remark = v; renderPaper(); }, true);
+      recordBook(form, state.doc);
       var sum = dTotal(state.doc.products);
       var summary = el('div', 'cr-sum');
       summary.appendChild(el('span', null, 'Amount = litres × unit price'));
