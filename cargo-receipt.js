@@ -65,7 +65,7 @@
     var meta = DEPOTS[id];
     var poMatch = meta.po.match(/No:\s*(.*?)\s+Date:\s*(.*)$/);
     return {
-      id: id, no: meta.no, date: meta.date,
+      id: id, no: meta.no, date: meta.date, location: 'Thanaleng',
       poNo: poMatch ? poMatch[1] : '', poDate: poMatch ? poMatch[2] : '',
       supplier: meta.supplier.slice(), remark: meta.remark || 'Remark: Cargo Receipt for PVO-TNLD',
       products: PRODUCTS.map(function (name) { return { name: name, litres: '', price: '' }; })
@@ -157,8 +157,8 @@
       '.cargo-receipt .cr-product-name{display:inline-block;padding:0 .7mm}.cargo-receipt .cr-product-premium{background:#fff2a8}.cargo-receipt .cr-product-regular{background:#f4b0b0}.cargo-receipt .cr-product-gasoil{background:#d5d5d5}',
       '.cargo-receipt .cr-paper tbody tr:nth-child(even){background:#f1f1f1}',
       '.cargo-receipt .cr-paper .cr-total-label{text-align:right;font-weight:700}.cargo-receipt .cr-paper .cr-num{text-align:right}',
-      '.cargo-receipt .cr-remark{margin:5mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-remark-label{text-decoration:underline}',
-      '.cargo-receipt .cr-po{margin:2mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-closing{margin-top:3mm}.cargo-receipt .cr-depot{text-align:right;margin:5mm 0 0;text-decoration:underline}',
+      '.cargo-receipt .cr-remark{margin:5mm 0 0 23mm;white-space:pre-wrap}.cargo-receipt .cr-remark-label{text-decoration:underline}',
+      '.cargo-receipt .cr-po{margin:2mm 0 0 23mm;white-space:pre-wrap}.cargo-receipt .cr-closing{margin:3mm 0 0 23mm}.cargo-receipt .cr-depot{text-align:right;margin:5mm 0 0;text-decoration:underline}',
       '@media print{.cargo-receipt .cr-paper{width:190mm;max-width:190mm;min-height:252mm;margin:0 auto}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}}',
       '@media(max-width:860px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}',
       '@media print{.cargo-receipt .cr-toolbar{display:none!important}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}.cargo-receipt .cr-paper{display:flex;flex-direction:column;width:190mm;min-height:252mm;height:auto}.cargo-receipt .cr-logo{left:40mm!important}.cargo-receipt .cr-paper table{width:79%!important;margin:2mm auto 0!important}.cargo-receipt .cr-paper th:nth-child(1){width:23%!important}.cargo-receipt .cr-paper th:nth-child(2){width:25%!important}.cargo-receipt .cr-paper th:nth-child(3){width:24%!important}.cargo-receipt .cr-paper th:nth-child(4){width:14%!important}.cargo-receipt .cr-paper th:nth-child(5){width:14%!important}.cargo-receipt .cr-depot{margin-top:auto!important}}'
@@ -166,12 +166,17 @@
       ,'@media(max-width:1140px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}'
       ,'.cargo-receipt .cr-in{font:inherit;color:inherit;background:transparent;border:0!important;border-radius:0!important;outline:0;padding:0!important;margin:0!important;box-shadow:none!important;min-width:0;width:auto;height:auto;line-height:inherit;appearance:none;-webkit-appearance:none;text-align:inherit}'
       ,'.cargo-receipt .cr-in:focus{background:#fffbe6;box-shadow:0 0 0 1px #0f766e!important}'
-      ,'.cargo-receipt .cr-meta-row{display:block}.cargo-receipt .cr-meta .cr-in{width:34mm;text-align:left}'
+      ,'.cargo-receipt .cr-meta-row{display:block}.cargo-receipt .cr-meta .cr-in{width:auto;min-width:22mm;max-width:80mm;text-align:left;field-sizing:content}'
       ,'.cargo-receipt .cr-paper .cr-num .cr-in{width:100%;text-align:right}'
-      ,'.cargo-receipt .cr-po .cr-in{width:30mm}.cargo-receipt .cr-po .cr-in.cr-in-date{width:22mm}'
+      ,'.cargo-receipt .cr-po .cr-in{width:auto;min-width:30mm;max-width:80mm;field-sizing:content}.cargo-receipt .cr-po .cr-in.cr-in-date{min-width:18mm;max-width:60mm}'
       ,'.cargo-receipt .cr-remark{display:flex;align-items:baseline}.cargo-receipt .cr-remark .cr-in{flex:1 1 auto;width:auto}'
+      ,'.cargo-receipt .cr-intro .cr-in{width:auto;text-align:center;field-sizing:content;min-width:14mm;max-width:60mm}'
+      ,'.cargo-receipt input.cr-in.cr-buyer{display:block;width:100%;box-sizing:border-box;text-align:center;text-indent:8mm;font-weight:700}'
+      ,'.cargo-receipt textarea.cr-in.cr-address{display:block;width:100%;box-sizing:border-box;text-align:center;resize:none;overflow:hidden;margin:0 0 3mm;line-height:1.3}'
+      ,'.cargo-receipt .cr-product-name .cr-in{width:auto;field-sizing:content;min-width:6mm}'
+      ,'.cargo-receipt .cr-product .cr-field:first-child{grid-column:1/-1}'
       ,'.cargo-receipt .cr-hint{font-size:12px;color:#475569;align-self:center;margin-left:6px}'
-      ,'@media print{.cargo-receipt .cr-paper{zoom:1!important}.cargo-receipt .cr-in{background:transparent!important;box-shadow:none!important;color:inherit!important}}'
+      ,'@media print{.cargo-receipt .cr-paper{zoom:1!important}.cargo-receipt .cr-in,.cargo-receipt .cr-in:focus{background:transparent!important;box-shadow:none!important;color:inherit!important}}'
       ,'.cargo-receipt .cr-paper{padding-top:0!important}'
       ,'@media print{.cargo-receipt .cr-paper table{width:88%!important;position:relative;left:3.9mm}.cargo-receipt .cr-paper th{height:18.4mm!important;vertical-align:top!important;padding-top:.3mm!important}.cargo-receipt .cr-paper td{height:9.45mm!important}.cargo-receipt .cr-paper .cr-remark,.cargo-receipt .cr-paper .cr-po,.cargo-receipt .cr-paper .cr-closing{margin-left:23mm!important}.cargo-receipt .cr-paper .cr-depot{margin-right:9.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{padding-top:22mm!important;min-height:262.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper{padding-top:11.5mm!important;min-height:235mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper{padding-top:11.5mm!important;min-height:252mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper{padding-top:11.5mm!important;min-height:255mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper table{width:88%!important;left:6.9mm;margin-top:8.2mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-title{margin-top:5.65mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper table{margin-top:3.95mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper table{margin-top:16.1mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper table{margin-top:23.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-top:5.3mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-remark{margin-top:-.9mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-po{margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-po{margin-top:4.5mm!important;margin-left:32.8mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-po{margin-top:4mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{margin-top:13.3mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-closing{margin-top:3.9mm!important;margin-left:20mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-closing{margin-top:4.3mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-left:20mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper .cr-depot{margin-right:7.3mm!important;margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-sign-space,.cargo-receipt[data-cargo-variant="BSRC"] .cr-sign-space{height:0!important;min-height:0!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}.cargo-receipt .cr-logo{width:11mm!important;height:16.5mm!important;object-fit:contain!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:7.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-logo{left:45.9mm!important;top:8.1mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-logo,.cargo-receipt[data-cargo-variant="BSRC"] .cr-logo{left:45.2mm!important;top:11.4mm!important}}'
     ].join('\n');
@@ -221,6 +226,11 @@
       inp.autocomplete = 'off'; inp.spellcheck = false;
       if (key) { inp.setAttribute('data-cr-key', key); paperRefs[key] = inp; }
       inp.addEventListener('input', function () {
+        if (key && key.indexOf('pname-') === 0) inp.size = Math.max(4, inp.value.length + 2);
+        if (key === 'location') inp.size = Math.max(6, inp.value.length + 1);
+        if (key === 'no' || key === 'date') inp.size = Math.max(10, inp.value.length + 1);
+        if (key === 'poNo') inp.size = Math.max(14, inp.value.length + 1);
+        if (key === 'poDate') inp.size = Math.max(8, inp.value.length + 1);
         if (key === 'remark') {
           var prefix = inp.getAttribute('data-cr-prefix') || '';
           state.doc.remark = prefix + inp.value;
@@ -230,28 +240,49 @@
       });
       parent.appendChild(inp); return inp;
     }
+    function autoSize(area) {
+      if (!area || area.tagName !== 'TEXTAREA') return;
+      area.style.height = 'auto';
+      var h = area.scrollHeight;
+      if (h) area.style.height = h + 'px';
+    }
     function setPaperValue(key, value) {
       var d = state.doc;
       if (key.indexOf('litres-') === 0) d.products[Number(key.split('-')[1])].litres = value;
       else if (key.indexOf('price-') === 0) d.products[Number(key.split('-')[1])].price = value;
+      else if (key.indexOf('pname-') === 0) d.products[Number(key.split('-')[1])].name = value;
+      else if (key === 'buyer') d.supplier[0] = value;
       else d[key] = value;
       syncPaper(key);
     }
+    function qtyText(n) {
+      return n === null ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
     function refreshTotals() {
-      var d = state.doc;
+      var d = state.doc, litresTotal = null;
       d.products.forEach(function (product, i) {
         var q = number(product.litres), p = number(product.price), cell = paperRefs['amount-' + i];
+        if (q !== null) litresTotal = (litresTotal || 0) + q;
         if (cell) cell.textContent = q === null || p === null ? '' : money(q * p);
       });
       var total = dTotal(d.products);
+      var lit = qtyText(litresTotal);
       if (paperRefs.totalProduct) paperRefs.totalProduct.textContent = total ? money(total) : '';
       if (paperRefs.totalGrand) paperRefs.totalGrand.textContent = total ? money(total) : '';
+      if (paperRefs.totalProductLitres) paperRefs.totalProductLitres.textContent = lit;
+      if (paperRefs.totalGrandLitres) paperRefs.totalGrandLitres.textContent = lit;
       if (sumEls.length) { sumEls[0].textContent = 'Total Product = ' + (total ? money(total) : ''); sumEls[1].textContent = 'Grand Total = ' + (total ? money(total) : ''); }
     }
     // Two-way live sync: typing on the paper or in the form updates both without rebuilding the paper (keeps focus/caret).
     function syncPaper() {
       var d = state.doc;
-      ['no', 'date', 'poNo', 'poDate'].forEach(function (k) { var p = paperRefs[k]; if (p && document.activeElement !== p) p.value = d[k] || ''; });
+      ['no', 'date', 'poNo', 'poDate'].forEach(function (k) {
+        var p = paperRefs[k]; if (!p || document.activeElement === p) return;
+        var v = d[k] || ''; if (p.value !== v) { p.value = v; var base = k === 'poNo' ? 14 : (k === 'poDate' ? 8 : 10); p.size = Math.max(base, String(v).length + 1); }
+      });
+      if (paperRefs.location && document.activeElement !== paperRefs.location) { var lv = d.location || 'Thanaleng'; if (paperRefs.location.value !== lv) { paperRefs.location.value = lv; paperRefs.location.size = Math.max(6, lv.length + 1); } }
+      if (paperRefs.buyer && document.activeElement !== paperRefs.buyer) paperRefs.buyer.value = d.supplier[0] || '';
+      if (paperRefs.address && document.activeElement !== paperRefs.address) { var av = d.supplier.slice(1).join('\n'); if (paperRefs.address.value !== av) { paperRefs.address.value = av; autoSize(paperRefs.address); } }
       var ri = paperRefs.remark;
       if (ri && document.activeElement !== ri) { var prefix = ri.getAttribute('data-cr-prefix') || ''; var s = d.remark || ''; ri.value = prefix && s.indexOf(prefix) === 0 ? s.slice(prefix.length) : s; }
       d.products.forEach(function (prod, i) {
@@ -262,15 +293,18 @@
         var v;
         if (k.indexOf('litres-') === 0) v = d.products[Number(k.split('-')[1])].litres || '';
         else if (k.indexOf('price-') === 0) v = d.products[Number(k.split('-')[1])].price || '';
+        else if (k.indexOf('pname-') === 0) { var fn = d.products[Number(k.split('-')[1])].name || ''; v = fn === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : fn; }
         else if (k.indexOf('supplier-') === 0) v = d.supplier[Number(k.split('-')[1])] || '';
+        else if (k === 'location') v = d.location || 'Thanaleng';
         else v = d[k] || '';
         if (f.value !== v) f.value = v;
       });
-      if (paperRefs.buyer) paperRefs.buyer.textContent = d.supplier[0] || '';
-      if (paperRefs.address) paperRefs.address.textContent = d.supplier.slice(1).join('\n');
       d.products.forEach(function (prod, i) {
         var pn = paperRefs['pname-' + i];
-        if (pn) { var nm = prod.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : prod.name; if (pn.textContent !== nm) pn.textContent = nm; }
+        if (pn && document.activeElement !== pn) {
+          var nm = prod.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : (prod.name || '');
+          if (pn.value !== nm) { pn.value = nm; pn.size = Math.max(4, nm.length + 2); }
+        }
       });
       refreshTotals();
     }
@@ -295,14 +329,29 @@
       // No:/Date: can be typed directly on the paper (and mirrored in the side form).
       var metaEl = el('div', 'cr-meta');
       var noRow = el('div', 'cr-meta-row'); noRow.appendChild(document.createTextNode('No: '));
-      var noIn = paperInput(noRow, null, d.no, 'no'); noIn.setAttribute('aria-label', 'Cargo document number'); metaEl.appendChild(noRow);
+      var noIn = paperInput(noRow, null, d.no, 'no'); noIn.size = Math.max(10, (d.no || '').length + 1); noIn.setAttribute('aria-label', 'Cargo document number'); metaEl.appendChild(noRow);
       var dateRow = el('div', 'cr-meta-row'); dateRow.appendChild(document.createTextNode('Date: '));
-      var dateIn = paperInput(dateRow, null, d.date, 'date'); dateIn.setAttribute('aria-label', 'Cargo document date'); metaEl.appendChild(dateRow);
+      var dateIn = paperInput(dateRow, null, d.date, 'date'); dateIn.size = Math.max(10, (d.date || '').length + 1); dateIn.setAttribute('aria-label', 'Cargo document date'); metaEl.appendChild(dateRow);
       paper.appendChild(metaEl);
       text(paper, 'cr-title', 'CARGO RECEIPT CERTIFICATE');
-      text(paper, 'cr-intro', 'We, the undersigned, acting on behalf of PETROVIETNAM OIL LAO declare having received the goods ordered in good condition in Thanaleng Depot, LAO P.D.R from');
-      var buyer = el('p', 'cr-buyer', d.supplier[0] || ''); paperRefs.buyer = buyer; paper.appendChild(buyer);
-      var addr = el('p', 'cr-address', d.supplier.slice(1).join('\n')); paperRefs.address = addr; paper.appendChild(addr);
+      var intro = el('p', 'cr-intro');
+      intro.appendChild(document.createTextNode('We, the undersigned, acting on behalf of PETROVIETNAM OIL LAO declare having received the goods ordered in good condition in '));
+      var locIn = paperInput(intro, null, d.location || 'Thanaleng', 'location'); locIn.size = Math.max(6, (d.location || 'Thanaleng').length + 1); locIn.setAttribute('aria-label', 'Depot location');
+      intro.appendChild(document.createTextNode(' Depot, LAO P.D.R from'));
+      paper.appendChild(intro);
+      // Supplier block: name + address/contact lines are typed straight on the paper (or in the form).
+      var buyer = paperInput(paper, 'cr-buyer', d.supplier[0] || '', 'buyer'); buyer.setAttribute('aria-label', 'Supplier name'); paperRefs.buyer = buyer;
+      var addr = document.createElement('textarea');
+      addr.className = 'cr-in cr-address'; addr.rows = Math.max(1, d.supplier.length - 1); addr.value = d.supplier.slice(1).join('\n'); addr.spellcheck = false;
+      addr.setAttribute('data-cr-key', 'address'); addr.setAttribute('aria-label', 'Supplier address and contact');
+      addr.addEventListener('input', function () {
+        state.doc.supplier = [state.doc.supplier[0] || ''].concat(addr.value.split('\n'));
+        autoSize(addr);
+        var formCount = Object.keys(formRefs).filter(function (k) { return k.indexOf('supplier-') === 0; }).length;
+        if (formCount !== state.doc.supplier.length) renderForm();
+        syncPaper('address');
+      });
+      paperRefs.address = addr; paper.appendChild(addr); autoSize(addr);
       text(paper, 'cr-lead', 'The Description of goods is as follow:');
 
       var table = el('table', 'p-grid');
@@ -317,8 +366,9 @@
         if (index === 0) row.appendChild(el('td', null, 'PVO-TNLD')).rowSpan = d.products.length + 2;
         var desc = el('td');
         var productName = product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name;
-        var pn = el('span', 'cr-product-name cr-product-' + product.name.toLowerCase().replace(/[^a-z]+/g, '-'), productName);
-        paperRefs['pname-' + index] = pn; desc.appendChild(pn); row.appendChild(desc);
+        var chip = el('span', 'cr-product-name cr-product-' + String(product.name || '').toLowerCase().replace(/[^a-z]+/g, '-'));
+        var pn = paperInput(chip, 'cr-pname', productName, 'pname-' + index); pn.size = Math.max(4, productName.length + 2); pn.setAttribute('aria-label', 'Product description ' + (index + 1));
+        desc.appendChild(chip); row.appendChild(desc);
         var litresCell = el('td', 'cr-num'); var litresIn = paperInput(litresCell, null, product.litres, 'litres-' + index);
         litresIn.inputMode = 'decimal'; litresIn.setAttribute('aria-label', productName + ' litres'); row.appendChild(litresCell);
         var priceCell = el('td', 'cr-num'); var priceIn = paperInput(priceCell, null, product.price, 'price-' + index);
@@ -329,7 +379,7 @@
       function totalRow(label, refKey) {
         var row = el('tr', 'p-total');
         row.appendChild(el('td', 'cr-total-label', label));
-        row.appendChild(el('td', null, ''));
+        var qCell = el('td', 'cr-num'); paperRefs[refKey + 'Litres'] = qCell; row.appendChild(qCell);
         row.appendChild(el('td', null, ''));
         var val = el('td', 'cr-num'); paperRefs[refKey] = val; row.appendChild(val);
         return row;
@@ -351,9 +401,9 @@
       paper.appendChild(remark);
       var po = el('p', 'cr-po');
       po.appendChild(document.createTextNode('As per Purchase order No: '));
-      var poIn = paperInput(po, null, d.poNo, 'poNo'); poIn.setAttribute('aria-label', 'Purchase order no');
+      var poIn = paperInput(po, null, d.poNo, 'poNo'); poIn.size = Math.max(14, (d.poNo || '').length + 1); poIn.setAttribute('aria-label', 'Purchase order no');
       po.appendChild(document.createTextNode('   Date: '));
-      var poDateIn = paperInput(po, 'cr-in-date', d.poDate, 'poDate'); poDateIn.setAttribute('aria-label', 'PO date');
+      var poDateIn = paperInput(po, 'cr-in-date', d.poDate, 'poDate'); poDateIn.size = Math.max(8, (d.poDate || '').length + 1); poDateIn.setAttribute('aria-label', 'PO date');
       paper.appendChild(po);
       text(paper, 'cr-closing', 'We acknowledge receipt and confirmation on PVOIL’s good receipt.');
       var signSpace = el('div', 'cr-sign-space');
@@ -373,6 +423,7 @@
       addField(grid, 'Date', state.doc.date, function (v) { state.doc.date = v; }, false, 'date');
       addField(grid, 'Purchase order no', state.doc.poNo, function (v) { state.doc.poNo = v; }, false, 'poNo');
       addField(grid, 'PO date', state.doc.poDate, function (v) { state.doc.poDate = v; }, false, 'poDate');
+      addField(grid, 'Depot location', state.doc.location || 'Thanaleng', function (v) { state.doc.location = v; }, false, 'location');
       form.appendChild(grid);
       form.appendChild(el('h3', null, 'Supplier block'));
       state.doc.supplier.forEach(function (value, index) {
@@ -381,7 +432,7 @@
       form.appendChild(el('h3', null, 'Products'));
       state.doc.products.forEach(function (product, index) {
         var row = el('div', 'cr-product');
-        row.appendChild(el('strong', null, product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name));
+        addField(row, 'Description', product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name, function (v) { product.name = v; }, false, 'pname-' + index);
         addField(row, 'Litres', product.litres, function (v) { product.litres = v; }, false, 'litres-' + index);
         addField(row, 'Unit price USD', product.price, function (v) { product.price = v; }, false, 'price-' + index);
         form.appendChild(row);
@@ -434,6 +485,7 @@
             if (action[1] === 'delete') { if (!global.confirm('ລຶບເອກະສານນີ້?')) return; global.TNLDStore.remove('cargo', doc.id); renderList(); return; }
             state.id = doc.depotId || 'IRPC';
             state.doc = JSON.parse(JSON.stringify(doc));
+            if (!state.doc.location) state.doc.location = 'Thanaleng';
             state.editingId = action[1] === 'open' ? doc.id : null;
             if (action[1] === 'copy') { delete state.doc.id; delete state.doc.createdAt; delete state.doc.updatedAt; }
             Array.prototype.forEach.call(toolbar.querySelectorAll('.cr-tab'), function (tab) { tab.setAttribute('aria-selected', tab.textContent === DEPOTS[state.id].label ? 'true' : 'false'); });
