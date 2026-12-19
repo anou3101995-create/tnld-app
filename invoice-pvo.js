@@ -251,6 +251,16 @@
       '.mod-invoice .pv-grid .pv-val{font-size:8.6pt}',
       '.mod-invoice .pv-grand-box{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding:0 9pt;border:0.9pt solid #000;border-top:0;background:#fff;color:#000;font-family:inherit;font-size:10.8pt;font-weight:400;line-height:1}',
       '.mod-invoice .pv-check{position:absolute;box-sizing:border-box;border:1.5pt solid #000;background:#fff}',
+      // Direct paper typing: invisible inputs drawn on the sheet at the same coordinates as the original values.
+      '.mod-invoice input.ix-in{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0 1pt;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-family:inherit!important;font-size:7.8pt!important;font-weight:400;line-height:1.38!important;height:13.6pt;outline:0!important;box-shadow:none!important;min-width:0;appearance:none;-webkit-appearance:none}',
+      '.mod-invoice input.ix-in.ix-r{text-align:right}.mod-invoice input.ix-in.ix-c{text-align:center}',
+      '.mod-invoice input.ix-in.ix-depot-in{font-size:10.9pt!important;font-weight:700;line-height:1.4!important;height:16pt}',
+      '.mod-invoice input.pv-input{display:block;box-sizing:border-box;padding:0 3pt;font:400 8.6pt/13pt inherit;font-family:inherit!important;color:#000!important;margin:0;outline:0;border-radius:0;-webkit-appearance:none;appearance:none}',
+      '.mod-invoice input.pv-input.pv-plain{border:0!important;background:transparent!important;padding:0 1pt;font-size:9pt!important;line-height:1.38!important}',
+      '.mod-invoice .pv-grid input.pv-cell{display:block;width:100%;height:100%;box-sizing:border-box;border:0!important;border-radius:0!important;margin:0;padding:0;background:transparent!important;color:#000!important;font-family:inherit!important;font-size:8.6pt!important;font-weight:400;line-height:1.2!important;outline:0;min-width:0;appearance:none;-webkit-appearance:none}',
+      '.mod-invoice .pv-grid input.pv-cell.pv-r{text-align:right}.mod-invoice .pv-grid input.pv-cell.pv-l{text-align:left}',
+      '.mod-invoice input.ix-in:focus,.mod-invoice input.pv-input:focus,.mod-invoice .pv-grid input.pv-cell:focus{background:#fffbe6!important;box-shadow:inset 0 0 0 1.2pt #0f766e!important}',
+      '@media print{.mod-invoice input.ix-in{background:transparent!important;box-shadow:none!important;color:#111!important}.mod-invoice input.pv-input{background:#fff!important;box-shadow:none!important;color:#000!important}.mod-invoice .pv-grid input.pv-cell{background:transparent!important;box-shadow:none!important;color:#000!important}}',
       '@media print{.mod-invoice .tnld-paper.p-issue-paper,.mod-invoice .tnld-paper.p-pvo-paper{zoom:1!important;width:210mm!important;max-width:none!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:hidden!important}.mod-invoice .tnld-paper.p-issue-paper{font-size:7.8pt!important;line-height:1.38!important}.mod-invoice .tnld-paper.p-pvo-paper{font-size:9pt!important;line-height:1.38!important}}'
     ].join('\n');
     document.head.appendChild(exact);
@@ -266,6 +276,7 @@
     root.textContent = '';
     var initialType = new URLSearchParams(global.location.search).get('doc') === 'pvo' ? 'pvo' : 'issue';
     var state = { doc: blank(initialType), editingId: null, refs: {} };
+    var paperRefs = {}, formRefs = {};
     var tabs = el('div', 'mi-tabs');
     var layout = el('div', 'mi-layout');
     var paperSide = el('div', 'mi-paper-side');
@@ -284,7 +295,8 @@
       input.type = 'text';
       input.id = 'mi-field-' + key;
       input.value = value === undefined || value === null ? '' : value;
-      input.addEventListener('input', function () { onChange(input.value); renderPaper(); });
+      formRefs[key] = input;
+      input.addEventListener('input', function () { onChange(input.value); updateAliases(); syncPaper(key); });
       lab.appendChild(input);
       parent.appendChild(lab);
       return input;
@@ -338,6 +350,109 @@
       n.style.left = x + 'pt'; n.style.top = y + 'pt'; n.style.width = w + 'pt'; n.style.height = h + 'pt';
       parent.appendChild(n); return n;
     }
+    // Real inputs placed at the original value positions so the Owner can type straight on the sheet.
+    function ixInput(parent, cls, value, x, y, w, key) {
+      var inp = document.createElement('input'); inp.type = 'text';
+      inp.className = 'ix-in' + (cls ? ' ' + cls : '');
+      inp.value = value === undefined || value === null ? '' : String(value);
+      inp.autocomplete = 'off'; inp.spellcheck = false;
+      inp.style.left = x + 'pt'; inp.style.top = y + 'pt'; inp.style.width = w + 'pt';
+      inp.setAttribute('data-ix-key', key);
+      inp.addEventListener('input', function () { setPaperField(key, inp.value); });
+      paperRefs[key] = inp; parent.appendChild(inp); return inp;
+    }
+    function pvField(parent, cls, value, x, y, w, h, key, right) {
+      var inp = document.createElement('input'); inp.type = 'text';
+      inp.className = 'pv-input' + (cls ? ' ' + cls : '');
+      inp.value = value === undefined || value === null ? '' : String(value);
+      inp.autocomplete = 'off'; inp.spellcheck = false;
+      inp.style.left = x + 'pt'; inp.style.top = y + 'pt'; inp.style.width = w + 'pt'; inp.style.height = h + 'pt';
+      if (right) inp.style.textAlign = 'right';
+      inp.setAttribute('data-ix-key', key);
+      inp.addEventListener('input', function () { setPaperField(key, inp.value); });
+      paperRefs[key] = inp; parent.appendChild(inp); return inp;
+    }
+    function pvCell(parent, tdCls, value, key) {
+      var td = el('td', tdCls);
+      var inp = document.createElement('input'); inp.type = 'text';
+      inp.className = 'pv-cell' + (/pv-r/.test(tdCls) ? ' pv-r' : ' pv-l');
+      inp.value = value === undefined || value === null ? '' : String(value);
+      inp.autocomplete = 'off'; inp.spellcheck = false;
+      inp.setAttribute('data-ix-key', key);
+      inp.addEventListener('input', function () { setPaperField(key, inp.value); });
+      paperRefs[key] = inp; td.appendChild(inp); parent.appendChild(td); return inp;
+    }
+    function setPaperField(key, value) {
+      var d = state.doc;
+      if (key.indexOf('line-') === 0) {
+        var parts = key.split('-'), i = Number(parts[2]), lines = d.type === 'issue' ? d.lines : d.pvoLines;
+        while (lines.length <= i) lines.push(d.type === 'issue' ? { product: '', qty: '', price: '', unit: 'ລິດ' } : { product: '', qty: '', price: '' });
+        lines[i][parts[1]] = value;
+      } else d[key] = value;
+      updateAliases();
+      syncPaper(key);
+    }
+    function fieldValue(key) {
+      var d = state.doc;
+      if (key.indexOf('line-') === 0) {
+        var parts = key.split('-'), i = Number(parts[2]), lines = d.type === 'issue' ? d.lines : d.pvoLines, ln = lines[i] || {};
+        return ln[parts[1]] === undefined || ln[parts[1]] === null ? '' : String(ln[parts[1]]);
+      }
+      if (d.type === 'pvo') {
+        if (key === 'deliveryDate') return d.deliveryDate || d.date || '';
+        if (key === 'transporter') return d.transporter || d.driver || '';
+        if (key === 'plateNo') return d.plateNo || d.truck || '';
+      }
+      return d[key] === undefined || d[key] === null ? '' : String(d[key]);
+    }
+    function updateSummary() {
+      if (!state.totalSummary) return;
+      if (state.doc.type === 'issue') {
+        var t = issueTotals(state.doc);
+        state.totalSummary.textContent = 'Total Amount W/O VAT: ' + (t.subtotal === null ? '—' : fmt(t.subtotal)) + ' · VAT (' + (num(state.doc.vatRate) === null ? '—' : fmt(num(state.doc.vatRate))) + '%): ' + (t.vat === null ? '—' : fmt(t.vat)) + ' · Total Amount Include VAT: ' + (t.total === null ? '—' : fmt(t.total));
+      } else {
+        var pt = pvoTotals(state.doc).total;
+        state.totalSummary.textContent = 'Grand Total: ' + (pt === null ? '—' : fmt(pt));
+      }
+    }
+    // Two-way live sync between the paper inputs, the form fields and the computed cells.
+    // It never rebuilds the paper, so the caret stays in the field the Owner is typing in.
+    function syncPaper(source) {
+      var d = state.doc;
+      Object.keys(paperRefs).forEach(function (k) {
+        var p = paperRefs[k];
+        if (!p || p.tagName !== 'INPUT' || document.activeElement === p) return;
+        var v = fieldValue(k);
+        if (p.value !== v) p.value = v;
+      });
+      Object.keys(formRefs).forEach(function (k) {
+        var f = formRefs[k];
+        if (!f || f.tagName !== 'INPUT' || document.activeElement === f) return;
+        var v = fieldValue(k);
+        if (f.value !== v) f.value = v;
+      });
+      if (d.type === 'issue') {
+        (d.lines || []).forEach(function (line, i) {
+          var q = num(line.qty), p = num(line.price), amt = q !== null && p !== null ? fmt(q * p) : '';
+          if (paperRefs['line-amount-' + i]) paperRefs['line-amount-' + i].textContent = amt;
+          if (formRefs['line-amount-' + i]) formRefs['line-amount-' + i].textContent = amt || '—';
+        });
+        var t = issueTotals(d), rate = num(d.vatRate);
+        if (paperRefs.vatLabel) paperRefs.vatLabel.textContent = 'ອາກອນມູນຄ່າເພີ່ມ VAT (' + (rate === null ? '—' : fmt(rate)) + '%)';
+        if (paperRefs.subtotal) paperRefs.subtotal.textContent = t.subtotal === null ? '' : fmt(t.subtotal);
+        if (paperRefs.vat) paperRefs.vat.textContent = t.vat === null ? '' : fmt(t.vat);
+        if (paperRefs.total) paperRefs.total.textContent = t.total === null ? '' : fmt(t.total);
+      } else {
+        (d.pvoLines || []).slice(0, 2).forEach(function (line, i) {
+          var q = num(line.qty), p = num(line.price), amt = q !== null && p !== null ? fmt(q * p) : '';
+          if (paperRefs['line-amount-' + i]) paperRefs['line-amount-' + i].textContent = amt;
+          if (formRefs['line-amount-' + i]) formRefs['line-amount-' + i].textContent = amt || '—';
+        });
+        var pt = pvoTotals(d).total;
+        if (paperRefs.grandTotal) paperRefs.grandTotal.textContent = pt === null ? '-' : fmt(pt);
+      }
+      updateSummary();
+    }
     // Invoice issue paper: absolute positions in PDF points taken from the Owner original
     // renders/Sheet1.pdf. Font sizes follow the original sheet (title 14pt, headings 10.9pt, body 7.8pt).
     function issuePaper(d) {
@@ -347,38 +462,38 @@
 
       placeLine(paper, 'ix-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ', 339.0, 81.2);
       placeLine(paper, 'ix-title', 'Stock Outbound', 339.0, 104.9);
-      placeLine(paper, 'ix-depot', d.origin || '', 91.0, 128.9);
-      placeLine(paper, 'ix-depot', d.destination || '', 91.0, 148.7);
+      ixInput(paper, 'ix-depot-in', d.origin || '', 91.0, 128.9, 240, 'origin');
+      ixInput(paper, 'ix-depot-in', d.destination || '', 91.0, 148.7, 240, 'destination');
 
       // Grey entry boxes from the original worksheet (exact rectangles).
       fillBox(paper, 423.8, 129.1, 58.0, 39.8);
       placeLine(paper, null, 'ເລກທີ/Doc No', 338.0, 129.1);
-      placeLine(paper, 'ix-r', d.docNo || '', 423.8, 129.1, 56.3);
+      ixInput(paper, 'ix-r', d.docNo || '', 423.8, 129.1, 56.3, 'docNo');
       placeLine(paper, null, 'ວັນທີ/ Date', 338.0, 148.9);
-      placeLine(paper, 'ix-r', d.date || '', 423.8, 148.9, 56.3);
+      ixInput(paper, 'ix-r', d.date || '', 423.8, 148.9, 56.3, 'date');
 
       fillBox(paper, 127.0, 182.3, 76.2, 13.7);
       placeLine(paper, null, 'Sale Order No.:', 52.6, 182.3);
-      placeLine(paper, 'ix-c', d.saleOrderNo || '', 127.0, 182.3, 76.2);
+      ixInput(paper, 'ix-c', d.saleOrderNo || '', 127.0, 182.3, 76.2, 'saleOrderNo');
       placeLine(paper, null, 'ວັນໝົດກໍານົດ/ Expired Date:', 338.0, 182.3);
       fillBox(paper, 481.7, 182.3, 59.1, 13.7);
-      placeLine(paper, 'ix-c', d.expiredDate || '', 481.7, 182.3, 59.1);
+      ixInput(paper, 'ix-c', d.expiredDate || '', 481.7, 182.3, 59.1, 'expiredDate');
 
       placeLine(paper, null, 'ສາງເບີກຈ່າຍ/ Storage:', 52.6, 195.9);
-      placeLine(paper, null, d.storage || '', 166.6, 195.9);
+      ixInput(paper, null, d.storage || '', 166.6, 195.9, 300, 'storage');
       placeLine(paper, null, 'ຊື່້ລູກຄ້າ/ Customer Name:', 52.6, 209.4);
-      placeLine(paper, null, d.customer || '', 166.6, 209.4);
+      ixInput(paper, null, d.customer || '', 166.6, 209.4, 300, 'customer');
       placeLine(paper, null, 'ທີ່ຢູ່/ Adress:', 52.6, 223.0);
-      placeLine(paper, null, d.address || '', 110.0, 223.0);
+      ixInput(paper, null, d.address || '', 110.0, 223.0, 420, 'address');
       placeLine(paper, null, 'ຮູບການຂົນສົ່ງ/ Transport Method:', 52.6, 236.6);
       fillBox(paper, 203.1, 236.6, 38.1, 13.6);
-      placeLine(paper, 'ix-c', d.transportMethod || '', 203.1, 236.6, 38.1);
+      ixInput(paper, 'ix-c', d.transportMethod || '', 203.1, 236.6, 38.1, 'transportMethod');
       placeLine(paper, null, 'ທະບຽນລົດ/ Vehicle No.', 338.0, 236.6);
       fillBox(paper, 423.8, 236.6, 117.0, 13.6);
-      placeLine(paper, 'ix-c', d.truck || '', 423.8, 236.6, 117.0);
+      ixInput(paper, 'ix-c', d.truck || '', 423.8, 236.6, 117.0, 'truck');
       placeLine(paper, null, 'ຊື່ຄົນຂັບ/ Driver Name:', 52.6, 250.1);
       fillBox(paper, 165.1, 250.1, 76.1, 13.7);
-      placeLine(paper, 'ix-c', d.driver || '', 165.1, 250.1, 76.1);
+      ixInput(paper, 'ix-c', d.driver || '', 165.1, 250.1, 76.1, 'driver');
 
       // Table headings (no heavy borders on the original Stock Outbound sheet).
       placeLine(paper, null, 'ລ/ດ', 52.6, 277.2);
@@ -408,11 +523,12 @@
         fillBox(paper, 336.4, y, 204.4, 13.6);
         var q = num(line.qty), p = num(line.price);
         placeLine(paper, null, String(i + 1), 68.2, y);
-        placeLine(paper, null, line.product, 90.5, y);
+        ixInput(paper, null, line.product, 90.5, y, 108, 'line-product-' + i);
         placeLine(paper, null, line.unit, 280.8, y);
-        placeLine(paper, 'ix-r', q === null ? '' : fmt(q), 203.1, y, 62.8);
-        placeLine(paper, 'ix-r', p === null ? '' : fmt(p), 338.0, y, 72.5);
-        placeLine(paper, 'ix-r', q !== null && p !== null ? fmt(q * p) : '', 423.8, y, 103.6);
+        ixInput(paper, 'ix-r', q === null ? '' : fmt(q), 203.1, y, 62.8, 'line-qty-' + i);
+        ixInput(paper, 'ix-r', p === null ? '' : fmt(p), 338.0, y, 72.5, 'line-price-' + i);
+        var amtLine = placeLine(paper, 'ix-r', q !== null && p !== null ? fmt(q * p) : '', 423.8, y, 103.6);
+        paperRefs['line-amount-' + i] = amtLine;
       });
 
       // Totals: five caption lines, three grey value boxes, exactly as Sheet1.pdf.
@@ -420,27 +536,27 @@
       var rate = num(d.vatRate);
       fillBox(paper, 423.8, 345.1, 117.0, 13.6);
       placeLine(paper, null, 'ລວມມູນຄ່າຂາຍບໍ່ມີອາກອນ', 280.8, 345.1);
-      placeLine(paper, 'ix-r', totals.subtotal === null ? '' : fmt(totals.subtotal), 423.8, 345.1, 103.6);
+      paperRefs.subtotal = placeLine(paper, 'ix-r', totals.subtotal === null ? '' : fmt(totals.subtotal), 423.8, 345.1, 103.6);
       placeLine(paper, null, 'Total Amount W/O VAT', 280.8, 358.6);
-      placeLine(paper, null, 'ອາກອນມູນຄ່າເພີ່ມ VAT (' + (rate === null ? '—' : fmt(rate)) + '%)', 280.8, 372.2);
+      paperRefs.vatLabel = placeLine(paper, null, 'ອາກອນມູນຄ່າເພີ່ມ VAT (' + (rate === null ? '—' : fmt(rate)) + '%)', 280.8, 372.2);
       fillBox(paper, 423.8, 372.2, 117.0, 13.7);
-      placeLine(paper, 'ix-r', totals.vat === null ? '' : fmt(totals.vat), 423.8, 372.2, 103.6);
+      paperRefs.vat = placeLine(paper, 'ix-r', totals.vat === null ? '' : fmt(totals.vat), 423.8, 372.2, 103.6);
       placeLine(paper, null, 'ລວມມູນຄ່າຂາຍທັງໝົດ', 280.8, 385.7);
       placeLine(paper, null, 'Total Amount Include VAT', 280.8, 399.3);
       fillBox(paper, 423.8, 399.3, 117.0, 13.7);
-      placeLine(paper, 'ix-r', totals.total === null ? '' : fmt(totals.total), 423.8, 399.3, 103.6);
+      paperRefs.total = placeLine(paper, 'ix-r', totals.total === null ? '' : fmt(totals.total), 423.8, 399.3, 103.6);
 
       // Amount in words and lower fields.
       fillBox(paper, 165.1, 426.4, 375.7, 13.7);
       placeLine(paper, null, 'ຈໍານວນເງິນເປັນຕົວໜັງສື:', 52.6, 426.4);
-      placeLine(paper, null, d.amountWords || '', 167.5, 426.4);
+      ixInput(paper, null, d.amountWords || '', 167.5, 426.4, 370, 'amountWords');
       placeLine(paper, null, 'API:', 52.5, 440.0);
-      placeLine(paper, null, d.api || '', 74.0, 440.0);
+      ixInput(paper, null, d.api || '', 74.0, 440.0, 200, 'api');
       placeLine(paper, null, 'Seal ID:', 52.5, 453.5);
-      placeLine(paper, null, d.sealNo || '', 86.0, 453.5);
+      ixInput(paper, null, d.sealNo || '', 86.0, 453.5, 170, 'sealNo');
       placeLine(paper, null, 'ວັນທີ:', 107.4, 467.1);
       fillBox(paper, 127.0, 467.1, 76.2, 13.7);
-      placeLine(paper, 'ix-c', d.issueDate || '', 127.0, 467.1, 76.2);
+      ixInput(paper, 'ix-c', d.issueDate || '', 127.0, 467.1, 76.2, 'issueDate');
 
       // Signature captions sit at the original coordinates (no drawn lines in the original).
       [['ຜູ້ຮັບ', 'Customer', 108.3], ['ຜູ້ຂົນສົ່ງ', 'Driver', 222.5], ['ຜູ້ອະນຸມັດ', 'Approval', 308.2], ['ຜູ້ອອກບີນ', 'Bill Issued', 453.1]].forEach(function (s) {
@@ -463,7 +579,8 @@
 
       pvText(paper, null, 'ສາງນ້ຳມັນພີວິອອຍລາວ ປາກເຊ', 51.5, 148.2);
       pvText(paper, null, 'Tel: 031-212730', 51.5, 164.0);
-      pvText(paper, null, 'PKSD no.: ' + (d.pksdNo || ''), 402.1, 148.2);
+      pvText(paper, null, 'PKSD no.:', 402.1, 148.2);
+      pvField(paper, 'pv-plain', d.pksdNo || '', 448.5, 147.8, 91.5, 13.6, 'pksdNo');
 
       pvText(paper, 'pv-title pv-ul', 'ໃບຈ່າຍນ້ຳມັນອອກສາງ', 251.2, 164.0);
       pvText(paper, 'pv-title', 'Bill Of Loading', 260.0, 182.3);
@@ -480,12 +597,12 @@
       pvText(paper, null, 'ທະບຽນລົດ:', 291.7, 241.1);
       pvText(paper, 'pv-small', 'Plate No', 302.8, 256.9);
 
-      // Outlined entry boxes at the original rectangles. Customer, Transporter, Plate No and Product print live.
-      pvInput(paper, null, d.customer || '', 105.8, 212.4, 145.5, 15.7);
-      pvInput(paper, null, d.poNo || '', 332.2, 212.4, 51.1, 15.7);
-      pvInput(paper, null, d.deliveryDate || d.date || '', 446.6, 212.4, 90.8, 15.7);
-      pvInput(paper, null, d.transporter || d.driver || '', 105.8, 240.6, 145.5, 15.7);
-      pvInput(paper, null, d.plateNo || d.truck || '', 332.2, 240.6, 205.2, 15.7);
+      // Outlined entry boxes at the original rectangles; every box accepts typing directly on the paper.
+      pvField(paper, null, d.customer || '', 105.8, 212.4, 145.5, 15.7, 'customer');
+      pvField(paper, null, d.poNo || '', 332.2, 212.4, 51.1, 15.7, 'poNo');
+      pvField(paper, null, d.deliveryDate || d.date || '', 446.6, 212.4, 90.8, 15.7, 'deliveryDate');
+      pvField(paper, null, d.transporter || d.driver || '', 105.8, 240.6, 145.5, 15.7, 'transporter');
+      pvField(paper, null, d.plateNo || d.truck || '', 332.2, 240.6, 205.2, 15.7, 'plateNo');
 
       // Five-column table exactly on the original grid lines (two product rows like the sample).
       var table = el('table', 'pv-grid');
@@ -502,17 +619,18 @@
       rows.forEach(function (line, i) {
         var tr = el('tr');
         tr.appendChild(el('td', 'pv-no', i === 0 ? '1' : ''));
-        tr.appendChild(el('td', 'pv-l pv-val', line.product || ''));
+        pvCell(tr, 'pv-l pv-val', line.product || '', 'line-product-' + i);
         var q = num(line.qty), p = num(line.price);
-        tr.appendChild(el('td', 'pv-r pv-val', q === null ? '' : fmt(q)));
-        tr.appendChild(el('td', 'pv-r pv-val', p === null ? '' : fmt(p)));
-        tr.appendChild(el('td', 'pv-r pv-val', q !== null && p !== null ? fmt(q * p) : ''));
+        pvCell(tr, 'pv-r pv-val', q === null ? '' : fmt(q), 'line-qty-' + i);
+        pvCell(tr, 'pv-r pv-val', p === null ? '' : fmt(p), 'line-price-' + i);
+        var amtPvo = el('td', 'pv-r pv-val'); amtPvo.textContent = q !== null && p !== null ? fmt(q * p) : '';
+        paperRefs['line-amount-' + i] = amtPvo; tr.appendChild(amtPvo);
         tbody.appendChild(tr);
       });
       table.appendChild(tbody); paper.appendChild(table);
       var total = pvoTotals(d).total;
       var gb = el('div', 'pv-grand-box', total === null ? '-' : fmt(total));
-      gb.style.left = '383.3pt'; gb.style.top = '349.6pt'; gb.style.width = '154.5pt'; gb.style.height = '23.1pt'; paper.appendChild(gb);
+      gb.style.left = '383.3pt'; gb.style.top = '349.6pt'; gb.style.width = '154.5pt'; gb.style.height = '23.1pt'; paperRefs.grandTotal = gb; paper.appendChild(gb);
       var gl = pvText(paper, null, 'ລວມທັງມົດ (Grand Total)', 100.0, 350.6);
       gl.style.width = '277.9pt'; gl.style.textAlign = 'right'; gl.style.fontSize = '10.8pt';
 
@@ -522,7 +640,7 @@
         var c = el('div', 'pv-check'); c.style.left = b[0] + 'pt'; c.style.top = b[1] + 'pt'; c.style.width = b[2] + 'pt'; c.style.height = b[3] + 'pt'; paper.appendChild(c);
       });
       pvText(paper, null, 'ຈໍານວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ:', 51.5, 410.2);
-      pvInput(paper, 'pv-num', d.meterLitres || '', 157.0, 409.6, 94.7, 16.3);
+      pvField(paper, 'pv-num', d.meterLitres || '', 157.0, 409.6, 94.7, 16.3, 'meterLitres', true);
       pvText(paper, null, 'ລິດ(Liter)', 253.0, 410.2);
       pvText(paper, 'pv-small', '(Meter Readding)', 51.3, 426.0);
 
@@ -550,6 +668,7 @@
     }
     global.addEventListener('resize', fitPaper);
     function renderPaper() {
+      paperRefs = {};
       paperSide.textContent = '';
       var tools = el('div', 'mi-paper-tools');
       var print = el('button', 'mi-print', 'ພິມເອກະສານ');
@@ -558,15 +677,7 @@
       tools.appendChild(print); paperSide.appendChild(tools);
       paperSide.appendChild(state.doc.type === 'issue' ? issuePaper(state.doc) : pvoPaper(state.doc));
       fitPaper();
-      if (state.totalSummary) {
-        if (state.doc.type === 'issue') {
-          var t = issueTotals(state.doc);
-          state.totalSummary.textContent = 'Total Amount W/O VAT: ' + (t.subtotal === null ? '—' : fmt(t.subtotal)) + ' · VAT (' + (num(state.doc.vatRate) === null ? '—' : fmt(num(state.doc.vatRate))) + '%): ' + (t.vat === null ? '—' : fmt(t.vat)) + ' · Total Amount Include VAT: ' + (t.total === null ? '—' : fmt(t.total));
-        } else {
-          var pt = pvoTotals(state.doc).total;
-          state.totalSummary.textContent = 'Grand Total: ' + (pt === null ? '—' : fmt(pt));
-        }
-      }
+      syncPaper();
     }
     function updateAliases() {
       var d = state.doc;
@@ -586,6 +697,7 @@
       }
     }
     function drawForm() {
+      formRefs = {};
       form.textContent = '';
       var d = state.doc;
       form.appendChild(el('h2', null, d.type === 'issue' ? 'ໃບຈ່າຍ' : 'PVO Bill of Loading'));
@@ -633,17 +745,21 @@
         var productCell = el('td');
         var productInput = el('input'); if (i === 0) productInput.id = 'mi-field-product'; productInput.value = line.product || '';
         productInput.setAttribute('aria-label', d.type === 'issue' ? 'Product ' + (i + 1) : 'Product ' + (i + 1));
-        productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); renderPaper(); });
+        formRefs['line-product-' + i] = productInput;
+        productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); syncPaper('line-product-' + i); });
         productCell.appendChild(productInput); tr.appendChild(productCell);
         var qtyCell = el('td'), qtyInput = el('input'); qtyInput.inputMode = 'decimal'; qtyInput.value = line.qty || '';
-        qtyInput.addEventListener('input', function () { line.qty = qtyInput.value; updateAliases(); renderPaper(); });
+        formRefs['line-qty-' + i] = qtyInput;
+        qtyInput.addEventListener('input', function () { line.qty = qtyInput.value; updateAliases(); syncPaper('line-qty-' + i); });
         qtyCell.appendChild(qtyInput); tr.appendChild(qtyCell);
         if (d.type === 'issue') tr.appendChild(el('td', null, 'ລິດ'));
         var priceCell = el('td'), priceInput = el('input'); priceInput.inputMode = 'decimal'; priceInput.value = line.price || '';
-        priceInput.addEventListener('input', function () { line.price = priceInput.value; renderPaper(); });
+        formRefs['line-price-' + i] = priceInput;
+        priceInput.addEventListener('input', function () { line.price = priceInput.value; updateAliases(); syncPaper('line-price-' + i); });
         priceCell.appendChild(priceInput); tr.appendChild(priceCell);
         var q = num(line.qty), p = num(line.price);
-        tr.appendChild(el('td', 'mi-num', q !== null && p !== null ? fmt(q * p) : '—'));
+        var amtTd = el('td', 'mi-num', q !== null && p !== null ? fmt(q * p) : '—');
+        formRefs['line-amount-' + i] = amtTd; tr.appendChild(amtTd);
         tbody.appendChild(tr);
       });
       table.appendChild(tbody); lines.appendChild(table); form.appendChild(lines);
@@ -655,6 +771,7 @@
       }
       state.totalSummary = el('p');
       form.appendChild(state.totalSummary);
+      updateSummary();
       var actions = el('div', 'mi-form-actions');
       var save = el('button', 'mi-action primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
       save.type = 'button';
