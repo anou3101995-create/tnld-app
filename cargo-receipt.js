@@ -177,7 +177,9 @@
     style();
     root.classList.add('cargo-receipt');
     root.textContent = '';
-    var state = { id: 'PTT', doc: blankState('PTT'), editingId: null };
+    var requested = new URLSearchParams(global.location.search).get('variant');
+    var initialId = ORDER.indexOf(requested) >= 0 ? requested : 'PTT';
+    var state = { id: initialId, doc: blankState(initialId), editingId: null };
     var toolbar = el('div', 'cr-toolbar');
     root.appendChild(toolbar);
     var layout = el('div', 'cr-layout');
