@@ -1,0 +1,366 @@
+/* Round 18 L1: Cargo Receipt papers. The four papers follow docs/originals/cargo-*.md. */
+(function (global) {
+  'use strict';
+
+  var DEPOTS = {
+    IRPC: {
+      label: 'IRPC', no: '', date: '',
+      supplier: [
+        'The IRPC PUBLIC COMPANY LIMITED',
+        '555/2, Energy Complex, Building B, 9th Floor, Vibhavadi Rangsit Road, Chatuchak District,',
+        'Bangkok 10900, Thailand.',
+        'Tel: (038) 611-333,613-571-5'
+      ], po: '',
+      filled: 'Regular 91'
+    },
+    BSRC: {
+      label: 'BSRC', no: '', date: '',
+      supplier: [
+        'Bangchak Sriracha Public Company Limited',
+        'Head Office: 3195/21-29 Rama IV Road, Klong Ton, Klong Toey District, Bangkok 10110.',
+        'Bangkok Office, VTT FL.22nd',
+        'Tel.: +66(0)203358888 FAX: 02-335-8000'
+      ], po: '',
+      filled: 'Gasoil'
+    },
+    PTT: {
+      label: 'PTT', no: '', date: '',
+      supplier: [
+        'The PTT oil and Retail Business Public Company Limited.',
+        '555/2 Energy Complex Bldg. B, 12th FL., Vibhavadi Rangsit Rd., Chatuchak, Bangkok 10900.',
+        'Tel: +66(0) 2196 5959 Public Company Registration No. / Tax ID. 0107561000013'
+      ], po: '',
+      filled: 'Gasoil', remark: 'Remark: Cargo Receipt for PVOTNLD'
+    },
+    SPRC: {
+      label: 'SPRC', no: '', date: '',
+      supplier: [
+        'STAR FULE MARKETING LIMITED Head office: 19 TOWER 3, SCB Park, 7th floor Ratchapisek Road, Chatuchak, BANGKOK Thailand 10900.',
+        'Tel.: +66(0)20783500'
+      ], po: '',
+      filled: 'Gasoil'
+    }
+  };
+  var ORDER = ['PTT', 'IRPC', 'SPRC', 'BSRC'];
+  var PRODUCTS = ['Premium', 'Regular', 'Gasoil', 'Fuel Oil C'];
+  var styleDone = false;
+  var printHooksDone = false;
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function number(value) {
+    var n = Number(String(value || '').replace(/,/g, '').trim());
+    return value !== '' && isFinite(n) ? n : null;
+  }
+  function money(value) {
+    return value === null ? '' : value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function blankState(id) {
+    var meta = DEPOTS[id];
+    var poMatch = meta.po.match(/No:\s*(.*?)\s+Date:\s*(.*)$/);
+    return {
+      id: id, no: meta.no, date: meta.date,
+      poNo: poMatch ? poMatch[1] : '', poDate: poMatch ? poMatch[2] : '',
+      supplier: meta.supplier.slice(), remark: meta.remark || 'Remark: Cargo Receipt for PVO-TNLD',
+      products: PRODUCTS.map(function (name) { return { name: name, litres: '', price: '' }; })
+    };
+  }
+  function addField(parent, label, value, onInput, multiline) {
+    var wrap = el('label', 'cr-field');
+    wrap.appendChild(el('span', null, label));
+    var input = multiline ? el('textarea') : el('input');
+    input.value = value || '';
+    input.addEventListener('input', function () { onInput(input.value); });
+    wrap.appendChild(input);
+    parent.appendChild(wrap);
+    return input;
+  }
+  function recordBook(parent, state, applyRecord, refreshForm) {
+    if (!global.TNLDStore || !global.TNLDStore.listRecords) return;
+    var box=el('section','cr-record-book cr-records'); box.appendChild(el('h3',null,'Saved records'));
+    [['product','Product','product'],['supplier','Supplier','supplier']].forEach(function(item){
+      var row=el('div','cr-record-row'), select=document.createElement('select'); select.setAttribute('aria-label',item[1]+' saved records');
+      var empty=el('option',null,'Select '+item[1]); empty.value=''; select.appendChild(empty);
+      global.TNLDStore.listRecords(item[0]).forEach(function(r){var o=el('option',null,r.value);o.value=r.id;select.appendChild(o)});
+      var input=document.createElement('input'); input.placeholder='Add or edit '+item[1]; input.setAttribute('aria-label',item[1]+' record value');
+      var add=el('button','cr-action','Save'), del=el('button','cr-action','Delete'); add.type='button';del.type='button';
+      function apply(value) { if(item[2]==='supplier') state.supplier[0]=value; else state.products[0].name=value; if(applyRecord)applyRecord(item[2],value); }
+      select.onchange=function(){var r=global.TNLDStore.listRecords(item[0]).find(function(x){return x.id===select.value});if(!r)return;input.value=r.value;apply(r.value)};
+      add.onclick=function(){var r=global.TNLDStore.saveRecord(item[0],input.value,select.value||undefined);if(!r)return;apply(r.value);if(refreshForm)refreshForm()};
+      del.onclick=function(){if(select.value){global.TNLDStore.removeRecord(item[0],select.value);if(refreshForm)refreshForm()}};
+      row.append(select,input,add,del);box.appendChild(row);
+    }); parent.appendChild(box);
+  }
+  function style() {
+    if (styleDone || document.getElementById('cargo-receipt-style')) return;
+    styleDone = true;
+    var css = el('style');
+    css.id = 'cargo-receipt-style';
+    css.textContent = [
+      '.cargo-receipt{color:#111827}',
+      '.cargo-receipt .cr-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 auto 12px;max-width:210mm}',
+      '.cargo-receipt .cr-tab,.cargo-receipt .cr-action{border:1px solid #9ca3af;background:#fff;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}',
+      '.cargo-receipt .cr-tab[aria-selected="true"],.cargo-receipt .cr-action.primary{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}',
+      '.cargo-receipt .cr-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}',
+      '.cargo-receipt .tnld-paper{margin:0}',
+      '.cargo-receipt .cr-form{background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:14px}',
+      '.cargo-receipt .cr-form h2{font-size:17px;margin:0 0 10px}',
+      '.cargo-receipt .cr-form h3{font-size:14px;margin:15px 0 7px}',
+      '.cargo-receipt .cr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+      '.cargo-receipt .cr-field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#374151}',
+      '.cargo-receipt .cr-field input,.cargo-receipt .cr-field textarea{box-sizing:border-box;width:100%;padding:6px;border:1px solid #9ca3af;border-radius:4px;font:inherit;color:#111827;background:#fff}',
+      '.cargo-receipt .cr-field textarea{min-height:42px;resize:vertical}',
+      '.cargo-receipt .cr-product{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}',
+      '.cargo-receipt .cr-product strong{grid-column:1/-1;font-size:12px}',
+      '.cargo-receipt .cr-sum{font-size:13px;margin-top:12px;padding-top:8px;border-top:1px solid #d1d5db}',
+      '.cargo-receipt .cr-sum b{display:block;margin-top:3px}',
+      '.cargo-receipt .cr-record-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:4px;margin:5px 0}.cargo-receipt .cr-record-row select,.cargo-receipt .cr-record-row input{min-width:0;padding:5px;border:1px solid #9ca3af;border-radius:4px;font:inherit}.cargo-receipt .cr-record-row .cr-action{padding:5px 7px;font-size:11px}',
+      '.cargo-receipt .cr-saved,.cargo-receipt .cr-record-book{margin-top:16px;padding-top:12px;border-top:1px solid #d1d5db}.cargo-receipt .cr-saved h3{margin:0 0 8px;font-size:14px}.cargo-receipt .cr-saved-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #e5e7eb;padding:8px 0;font-size:12px}.cargo-receipt .cr-saved-actions{display:flex;gap:5px;flex-wrap:wrap}.cargo-receipt .cr-saved .cr-action{padding:5px 8px;font-size:12px}',
+      '.cargo-receipt .cr-paper-head{position:relative;text-align:center;line-height:1.3;padding-left:22mm}',
+      '.cargo-receipt .cr-logo{position:absolute;left:0;top:0;width:18mm;height:24mm;object-fit:contain}',
+      '.cargo-receipt .cr-paper-head p{margin:0}',
+      '.cargo-receipt .cr-company{font-size:12pt;font-weight:700}',
+      '.cargo-receipt .cr-meta{text-align:right;margin:9px 0 4px;line-height:1.35}',
+      '.cargo-receipt .cr-title{text-align:center;font-size:13.5pt;font-weight:700;margin:10px 0 9px}',
+      '.cargo-receipt .cr-intro{margin:0 0 7px}',
+      '.cargo-receipt .cr-supplier{margin:0 0 10px;white-space:pre-wrap}',
+      '.cargo-receipt .cr-paper table{table-layout:fixed}',
+      '.cargo-receipt .cr-paper th,.cargo-receipt .cr-paper td{height:21px}',
+      '.cargo-receipt .cr-paper th:nth-child(1){width:22%}.cargo-receipt .cr-paper th:nth-child(2){width:28%}.cargo-receipt .cr-paper th:nth-child(3){width:17%}.cargo-receipt .cr-paper th:nth-child(4){width:16%}.cargo-receipt .cr-paper th:nth-child(5){width:17%}',
+      '.cargo-receipt .cr-paper .cr-num{text-align:right}',
+      '.cargo-receipt .cr-remark{margin:10px 0 0;white-space:pre-wrap}',
+      '.cargo-receipt .cr-depot{text-align:right;margin:0}',
+      '.cargo-receipt .cr-paper{box-sizing:border-box;width:190mm;max-width:190mm;min-height:252mm;padding:0;font:11pt/1.3 "Times New Roman",serif}',
+      '.cargo-receipt .cr-paper-head{padding:0 0 0 17mm;min-height:25mm;text-align:center;font-size:10pt}',
+      '.cargo-receipt .cr-logo{width:14mm;height:19mm;left:0;top:2mm}',
+      '.cargo-receipt .cr-meta{white-space:pre-line;text-align:right;line-height:1.25;margin:5mm 0 3mm}',
+      '.cargo-receipt .cr-title{text-decoration:underline;font-family:"Times New Roman",serif;font-size:14pt;margin:4mm 0 4mm}',
+      '.cargo-receipt .cr-intro{text-align:center;text-indent:10mm;margin:0 5mm 2mm}',
+      '.cargo-receipt .cr-buyer{text-align:center;font-weight:700;text-indent:8mm;margin:0 0 1mm}',
+      '.cargo-receipt .cr-address{text-align:center;white-space:pre-wrap;margin:0 0 3mm}',
+      '.cargo-receipt .cr-lead{text-indent:8mm;margin:0 0 2mm}',
+      '.cargo-receipt .cr-paper table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2mm}',
+      '.cargo-receipt .cr-paper th,.cargo-receipt .cr-paper td{border:0.45pt solid #aaa;padding:1.4mm 1.5mm;height:9mm;vertical-align:middle}',
+      '.cargo-receipt .cr-paper th{height:17mm;text-align:left;vertical-align:middle;font-weight:700}',
+      '.cargo-receipt .cr-paper th:nth-child(1){width:17%}.cargo-receipt .cr-paper th:nth-child(2){width:35%}.cargo-receipt .cr-paper th:nth-child(3){width:23%}.cargo-receipt .cr-paper th:nth-child(4){width:12%}.cargo-receipt .cr-paper th:nth-child(5){width:13%}',
+      '.cargo-receipt .cr-currency{display:block;font-weight:400}',
+      '.cargo-receipt .cr-product-name{display:inline-block;padding:0 .7mm}.cargo-receipt .cr-product-premium{background:#fff2a8}.cargo-receipt .cr-product-regular{background:#f4b0b0}.cargo-receipt .cr-product-gasoil{background:#d5d5d5}',
+      '.cargo-receipt .cr-paper tbody tr:nth-child(even){background:#f1f1f1}',
+      '.cargo-receipt .cr-paper .cr-total-label{text-align:right;font-weight:700}.cargo-receipt .cr-paper .cr-num{text-align:right}',
+      '.cargo-receipt .cr-remark{margin:5mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-remark-label{text-decoration:underline}',
+      '.cargo-receipt .cr-po{margin:2mm 0 0;white-space:pre-wrap}.cargo-receipt .cr-closing{margin-top:3mm}.cargo-receipt .cr-depot{text-align:right;margin:5mm 0 0;text-decoration:underline}',
+      '@media print{.cargo-receipt .cr-paper{width:190mm;max-width:190mm;min-height:252mm;margin:0 auto}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}}',
+      '@media(max-width:860px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}',
+      '@media print{.cargo-receipt .cr-toolbar{display:none!important}.cargo-receipt .cr-layout{display:block}.cargo-receipt .cr-form{display:none}.cargo-receipt .tnld-paper{display:block}.cargo-receipt .cr-paper{display:flex;flex-direction:column;width:190mm;min-height:252mm;height:auto}.cargo-receipt .cr-logo{left:40mm!important}.cargo-receipt .cr-paper table{width:79%!important;margin:2mm auto 0!important}.cargo-receipt .cr-paper th:nth-child(1){width:23%!important}.cargo-receipt .cr-paper th:nth-child(2){width:25%!important}.cargo-receipt .cr-paper th:nth-child(3){width:24%!important}.cargo-receipt .cr-paper th:nth-child(4){width:14%!important}.cargo-receipt .cr-paper th:nth-child(5){width:14%!important}.cargo-receipt .cr-depot{margin-top:auto!important}}'
+      ,'.cargo-receipt .cr-paper{padding-top:0!important}'
+      ,'@media print{.cargo-receipt .cr-paper table{width:88%!important;position:relative;left:3.9mm}.cargo-receipt .cr-paper th{height:18.4mm!important;vertical-align:top!important;padding-top:.3mm!important}.cargo-receipt .cr-paper td{height:9.45mm!important}.cargo-receipt .cr-paper .cr-remark,.cargo-receipt .cr-paper .cr-po,.cargo-receipt .cr-paper .cr-closing{margin-left:23mm!important}.cargo-receipt .cr-paper .cr-depot{margin-right:9.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{padding-top:22mm!important;min-height:262.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper{padding-top:11.5mm!important;min-height:235mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper{padding-top:11.5mm!important;min-height:252mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper{padding-top:11.5mm!important;min-height:255mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper table{width:88%!important;left:6.9mm;margin-top:8.2mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-title{margin-top:5.65mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper table{margin-top:3.95mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper table{margin-top:16.1mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper table{margin-top:23.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-top:5.3mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-remark{margin-top:-.9mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-po{margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-po{margin-top:4.5mm!important;margin-left:32.8mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-po{margin-top:4mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{margin-top:13.3mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-closing{margin-top:3.9mm!important;margin-left:20mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-closing{margin-top:4.3mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-left:20mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper .cr-depot{margin-right:7.3mm!important;margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-sign-space,.cargo-receipt[data-cargo-variant="BSRC"] .cr-sign-space{height:0!important;min-height:0!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}.cargo-receipt .cr-logo{width:11mm!important;height:16.5mm!important;object-fit:contain!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:7.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-logo{left:45.9mm!important;top:8.1mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-logo,.cargo-receipt[data-cargo-variant="BSRC"] .cr-logo{left:45.2mm!important;top:11.4mm!important}}'
+    ].join('\n');
+    document.head.appendChild(css);
+    if (!printHooksDone) {
+      printHooksDone = true;
+      global.addEventListener('beforeprint', function () {
+        if (!document.querySelector('.cargo-receipt')) return;
+        var page = document.getElementById('cargo-a4-page');
+        if (!page) { page = el('style'); page.id = 'cargo-a4-page'; document.head.appendChild(page); }
+        page.textContent = document.querySelector('.cargo-receipt[data-cargo-variant="IRPC"]') ? '@page{size:Letter portrait;margin:10mm}' : '@page{size:A4 portrait;margin:10mm}';
+      });
+      global.addEventListener('afterprint', function () {
+        var page = document.getElementById('cargo-a4-page'); if (page) page.remove();
+      });
+    }
+  }
+
+  function mount(root) {
+    style();
+    root.classList.add('cargo-receipt');
+    root.textContent = '';
+    var requested = new URLSearchParams(global.location.search).get('variant');
+    var initialId = ORDER.indexOf(requested) >= 0 ? requested : 'PTT';
+    var state = { id: initialId, doc: blankState(initialId), editingId: null };
+    var toolbar = el('div', 'cr-toolbar');
+    root.appendChild(toolbar);
+    var layout = el('div', 'cr-layout');
+    root.appendChild(layout);
+    var paper = el('div', 'tnld-paper cr-paper');
+    layout.appendChild(paper);
+    var form = el('div', 'cr-form');
+    layout.appendChild(form);
+
+    function text(parent, cls, value) { parent.appendChild(el('p', cls, value)); }
+    function renderPaper() {
+      var d = state.doc, meta = DEPOTS[state.id];
+      root.setAttribute('data-cargo-variant', state.id);
+      paper.textContent = '';
+      var head = el('div', 'cr-paper-head');
+      var logo = el('img', 'cr-logo'); logo.src = 'assets/logos/pvoil-cargo.jpg'; logo.alt = 'PVOIL'; head.appendChild(logo);
+      text(head, null, 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ');
+      text(head, null, 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ');
+      text(head, null, '****************');
+      text(head, 'cr-company', 'ບໍລິສັດ ເປໂຕຣຫວຽດນາມ ອອຍ ລາວ ຈໍາກັດ');
+      text(head, 'cr-company', 'PETROVIETNAM OIL LAO CO.,LTD.');
+      text(head, null, 'Member of Petrovietnam Oil Coperation');
+      text(head, null, '143 Sithan Road, P.O Box 153, Vientiane, Lao P.D.R');
+      text(head, null, 'Tel: (856 021)-214142, 212842, Fax: (856 021)-215605');
+      paper.appendChild(head);
+      text(paper, 'cr-meta', 'No: ' + (d.no || '') + '\nDate: ' + (d.date || ''));
+      text(paper, 'cr-title', 'CARGO RECEIPT CERTIFICATE');
+      text(paper, 'cr-intro', 'We, the undersigned, acting on behalf of PETROVIETNAM OIL LAO declare having received the goods ordered in good condition in Thanaleng Depot, LAO P.D.R from');
+      text(paper, 'cr-buyer', d.supplier[0] || '');
+      text(paper, 'cr-address', d.supplier.slice(1).join('\n'));
+      text(paper, 'cr-lead', 'The Description of goods is as follow:');
+
+      var table = el('table', 'p-grid');
+      var thead = el('thead'), hrow = el('tr');
+      ['LOCATION', 'DESCRIPTION', 'QUANTITIES IN LITRS', 'Unit Price| (USD)', 'Amount| (USD)'].forEach(function (label) {
+        var th = el('th'); label.split('|').forEach(function (part, i) { if (i) th.appendChild(el('br')); th.appendChild(document.createTextNode(part)); }); hrow.appendChild(th);
+      });
+      thead.appendChild(hrow); table.appendChild(thead);
+      var body = el('tbody');
+      d.products.forEach(function (product, index) {
+        var row = el('tr');
+        var amount = number(product.litres) === null || number(product.price) === null ? '' : money(number(product.litres) * number(product.price));
+        if (index === 0) row.appendChild(el('td', null, 'PVO-TNLD')).rowSpan = d.products.length + 2;
+        var desc = el('td');
+        var productName = product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name;
+        desc.appendChild(el('span', 'cr-product-name cr-product-' + product.name.toLowerCase().replace(/[^a-z]+/g, '-'), productName)); row.appendChild(desc);
+        [product.litres, product.price, amount].forEach(function (value) { row.appendChild(el('td', 'cr-num', value || '')); });
+        body.appendChild(row);
+      });
+      var total = d.products.reduce(function (sum, product) {
+        var litres = number(product.litres), price = number(product.price);
+        return litres === null || price === null ? sum : sum + litres * price;
+      }, 0);
+      function totalRow(label) {
+        var row = el('tr', 'p-total');
+        row.appendChild(el('td', 'cr-total-label', label));
+        row.appendChild(el('td', null, ''));
+        row.appendChild(el('td', null, ''));
+        row.appendChild(el('td', 'cr-num', total ? money(total) : ''));
+        return row;
+      }
+      body.appendChild(totalRow('Total Product ='));
+      body.appendChild(totalRow('Grand Total ='));
+      table.appendChild(body); paper.appendChild(table);
+      var remark = el('p', 'cr-remark');
+      var remarkText = d.remark || 'Remark: Cargo Receipt for PVO-TNLD';
+      var colon = remarkText.indexOf(':');
+      if (colon >= 0) { remark.appendChild(el('span', 'cr-remark-label', remarkText.slice(0, colon + 1))); remark.appendChild(document.createTextNode(remarkText.slice(colon + 1))); }
+      else remark.textContent = remarkText;
+      paper.appendChild(remark);
+      text(paper, 'cr-po', 'As per Purchase order No: ' + (d.poNo || '') + '   Date: ' + (d.poDate || ''));
+      text(paper, 'cr-closing', 'We acknowledge receipt and confirmation on PVOIL’s good receipt.');
+      var signSpace = el('div', 'cr-sign-space');
+      signSpace.setAttribute('aria-hidden', 'true');
+      paper.appendChild(signSpace);
+      text(paper, 'cr-depot', 'THANALENG DEPOT');
+    }
+
+    function renderForm() {
+      form.textContent = '';
+      form.appendChild(el('h2', null, 'Cargo Receipt · ' + state.id));
+      var grid = el('div', 'cr-grid');
+      addField(grid, 'Doc no', state.doc.no, function (v) { state.doc.no = v; renderPaper(); });
+      addField(grid, 'Date', state.doc.date, function (v) { state.doc.date = v; renderPaper(); });
+      addField(grid, 'Purchase order no', state.doc.poNo, function (v) { state.doc.poNo = v; renderPaper(); });
+      addField(grid, 'PO date', state.doc.poDate, function (v) { state.doc.poDate = v; renderPaper(); });
+      form.appendChild(grid);
+      form.appendChild(el('h3', null, 'Supplier block'));
+      state.doc.supplier.forEach(function (value, index) {
+        addField(form, 'Supplier line ' + (index + 1), value, function (v) { state.doc.supplier[index] = v; renderPaper(); });
+      });
+      form.appendChild(el('h3', null, 'Products'));
+      state.doc.products.forEach(function (product) {
+        var row = el('div', 'cr-product');
+        row.appendChild(el('strong', null, product.name === 'Regular' && state.id === 'IRPC' ? 'Regular 91' : product.name));
+        addField(row, 'Litres', product.litres, function (v) { product.litres = v; renderPaper(); });
+        addField(row, 'Unit price USD', product.price, function (v) { product.price = v; renderPaper(); });
+        form.appendChild(row);
+      });
+      addField(form, 'Remark', state.doc.remark, function (v) { state.doc.remark = v; renderPaper(); }, true);
+      recordBook(form, state.doc, function (kind, value) {
+        if (kind === 'product') { var label=form.querySelector('.cr-product strong'); if(label)label.textContent=value; }
+        else { var supplierFields=form.querySelectorAll('.cr-field input,.cr-field textarea'); if(supplierFields[4])supplierFields[4].value=value; }
+        renderPaper();
+      }, function () { renderForm(); renderPaper(); });
+      var sum = dTotal(state.doc.products);
+      var summary = el('div', 'cr-sum');
+      summary.appendChild(el('span', null, 'Amount = litres × unit price'));
+      summary.appendChild(el('b', null, 'Total Product = ' + (sum ? money(sum) : '')));
+      summary.appendChild(el('b', null, 'Grand Total = ' + (sum ? money(sum) : '')));
+      form.appendChild(summary);
+      var actions = el('div', 'cr-toolbar');
+      var save = el('button', 'cr-action primary', state.editingId ? 'ບັນທຶກການແກ້' : 'ບັນທຶກ');
+      save.type = 'button'; save.addEventListener('click', function () {
+        var copy = JSON.parse(JSON.stringify(state.doc));
+        copy.id = state.editingId || undefined;
+        copy.depotId = state.id;
+        copy.kindLabel = 'Cargo Receipt';
+        global.TNLDStore.save('cargo', copy);
+        state.editingId = null;
+        renderForm(); renderPaper(); renderList();
+      });
+      actions.appendChild(save);
+      var print = el('button', 'cr-action', 'ພິມເອກະສານ');
+      print.type = 'button'; print.addEventListener('click', function () { global.print(); });
+      actions.appendChild(print);
+      var reset = el('button', 'cr-action', 'ລ້າງຟອມ');
+      reset.type = 'button'; reset.addEventListener('click', function () { state.doc = blankState(state.id); state.editingId = null; renderForm(); renderPaper(); });
+      actions.appendChild(reset); form.appendChild(actions);
+      renderList();
+    }
+    function renderList() {
+      var previous = form.querySelector('.cr-saved');
+      if (previous) previous.remove();
+      var card = el('section', 'cr-saved');
+      card.appendChild(el('h3', null, 'ບັນທຶກແລ້ວ'));
+      var docs = global.TNLDStore.list('cargo').slice().sort(function (a, b) {
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      });
+      if (!docs.length) { card.appendChild(el('p', null, 'ຍັງບໍ່ມີເອກະສານ.')); form.appendChild(card); return; }
+      docs.forEach(function (doc) {
+        var item = el('div', 'cr-saved-item'), label = el('div', null, (doc.depotId || 'Cargo') + ' · ' + (doc.no || '—'));
+        item.appendChild(label);
+        var buttons = el('div', 'cr-saved-actions');
+        [['ເປີດ', 'open'], ['ສຳເນົາ', 'copy'], ['ລຶບ', 'delete']].forEach(function (action) {
+          var button = el('button', 'cr-action', action[0]); button.type = 'button';
+          button.addEventListener('click', function () {
+            if (action[1] === 'delete') { if (!global.confirm('ລຶບເອກະສານນີ້?')) return; global.TNLDStore.remove('cargo', doc.id); renderList(); return; }
+            state.id = doc.depotId || 'IRPC';
+            state.doc = JSON.parse(JSON.stringify(doc));
+            state.editingId = action[1] === 'open' ? doc.id : null;
+            if (action[1] === 'copy') { delete state.doc.id; delete state.doc.createdAt; delete state.doc.updatedAt; }
+            Array.prototype.forEach.call(toolbar.querySelectorAll('.cr-tab'), function (tab) { tab.setAttribute('aria-selected', tab.textContent === DEPOTS[state.id].label ? 'true' : 'false'); });
+            renderForm(); renderPaper();
+          });
+          buttons.appendChild(button);
+        });
+        item.appendChild(buttons); card.appendChild(item);
+      });
+      form.appendChild(card);
+    }
+    function dTotal(products) {
+      return products.reduce(function (sum, product) {
+        var litres = number(product.litres), price = number(product.price);
+        return litres === null || price === null ? sum : sum + litres * price;
+      }, 0);
+    }
+    ORDER.forEach(function (id) {
+      var tab = el('button', 'cr-tab', DEPOTS[id].label);
+      tab.type = 'button'; tab.setAttribute('aria-selected', id === state.id ? 'true' : 'false');
+      tab.addEventListener('click', function () {
+        state.id = id; state.doc = blankState(id); state.editingId = null;
+        Array.prototype.forEach.call(toolbar.querySelectorAll('.cr-tab'), function (button) { button.setAttribute('aria-selected', button.textContent === DEPOTS[id].label ? 'true' : 'false'); });
+        renderForm(); renderPaper();
+      });
+      toolbar.appendChild(tab);
+    });
+    renderForm(); renderPaper();
+  }
+
+  global.TNLD_MODULES = global.TNLD_MODULES || [];
+  global.TNLD_MODULES.push({ id: 'cargo', label: 'Cargo Receipt', storeKind: 'cargo', mount: mount, unmount: function () {} });
+})(window);
