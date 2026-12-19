@@ -161,33 +161,33 @@
       '.mod-invoice .p-meter-value{display:inline-block;min-width:75px;border-bottom:1px dotted #6b7280;text-align:center}',
       '.mod-invoice .p-pvo-sign{margin-top:11px;text-align:center;font-size:7.7pt;line-height:1.25}',
       '.mod-invoice .p-pvo-sign-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
-      '.mod-invoice .p-pvo-sign-gap{height:16px}',
+      '.mod-invoice .p-pvo-sign-gap{height:2mm}',
       '.mod-invoice .p-note{border-top:1px solid #111827;margin-top:9px;padding-top:4px;font-size:8pt;line-height:1.25}',
-      '.mod-invoice .p-issue-paper{width:190mm;max-width:190mm;min-height:270mm;padding:8mm 13mm;font-size:9pt;line-height:1.3}',
+      '.mod-invoice .p-issue-paper{width:190mm;max-width:190mm;min-height:270mm;padding:8mm 13mm;font:9pt/1.3 "Times New Roman",serif}',
       '.mod-invoice .p-issue-paper .mi-paper-logo{left:4mm;top:3mm;width:24mm;height:24mm}',
       '.mod-invoice .p-depot-identity{min-height:27mm;padding-left:30mm;padding-top:2mm;font-weight:700;color:#245b8d;line-height:1.35}',
       '.mod-invoice .p-issue-paper>.p-title,.mod-invoice .p-issue-paper>.p-subtitle{text-align:right;margin-right:1mm}',
       '.mod-invoice .p-issue-top{display:grid;grid-template-columns:1fr 78mm;gap:0 10mm;margin:2mm 0 5mm}',
-      '.mod-invoice .p-issue-header-row{grid-template-columns:1fr 70mm;gap:8mm;align-items:center;min-height:8mm}',
-      '.mod-invoice .p-issue-field-right{grid-template-columns:26mm 1fr;align-items:center}',
+      '.mod-invoice .p-issue-header-row{grid-template-columns:26mm 1fr;gap:2mm;align-items:center;min-height:8mm}',
+      '.mod-invoice .p-issue-title-block{text-align:right}.mod-invoice .p-issue-title-block .p-title,.mod-invoice .p-issue-title-block .p-subtitle{margin:0 0 1mm;text-align:right}',
       '.mod-invoice .p-issue-paper .p-value{min-height:7mm;background:#e7e7e7;border:0;padding:1mm 2mm}',
       '.mod-invoice .p-issue-fields{grid-template-columns:1fr 1fr;gap:1mm 12mm;margin:2mm 0 4mm}',
-      '.mod-invoice .p-issue-fields .p-row{grid-template-columns:34mm minmax(30mm,52mm);gap:3mm;align-items:center;min-height:8mm;margin:0}',
-      '.mod-invoice .p-issue-fields .p-row.p-wide{grid-column:auto}',
+      '.mod-invoice .p-issue-fields .p-row{grid-template-columns:34mm minmax(0,1fr);gap:3mm;align-items:center;min-height:8mm;margin:0}',
+      '.mod-invoice .p-issue-fields .p-row.p-wide{grid-column:1/-1}',
       '.mod-invoice .p-issue-fields .p-row .p-value{min-height:7mm;background:#e7e7e7;border:0;padding:1mm 2mm}',
-      '.mod-invoice .p-issue-table{width:92%;margin:7mm auto 4mm;font-size:8.4pt}',
+      '.mod-invoice .p-issue-table{width:92%;margin:3mm auto 2mm;font-size:8.4pt}',
       '.mod-invoice .p-issue-table th,.mod-invoice .p-issue-table td{border:0;padding:2mm 1mm}',
       '.mod-invoice .p-issue-table th{background:#fff;text-align:left}',
-      '.mod-invoice .p-totals{width:66%;margin:8mm 0 7mm auto}',
+      '.mod-invoice .p-totals{width:66%;margin:2mm 0 2mm auto}',
       '.mod-invoice .p-total-row{grid-template-columns:1fr 34mm;gap:9mm;padding:2mm 0}',
       '.mod-invoice .p-total-value{min-height:7mm;background:#e7e7e7;border:0;padding:1mm 2mm}',
-      '.mod-invoice .p-foot-fields{grid-template-columns:1fr 1fr;gap:2mm 18mm;margin-top:6mm}',
+      '.mod-invoice .p-foot-fields{grid-template-columns:1fr 1fr;gap:1mm 18mm;margin-top:3mm}',
       '.mod-invoice .p-foot-fields .p-wide{grid-column:1/-1;max-width:145mm;min-height:9mm;background:#e7e7e7;padding:1mm 2mm}',
       '.mod-invoice .p-foot-fields .p-wide .p-value{background:transparent}',
-      '.mod-invoice .p-signatures{margin-top:25mm;text-align:left}',
+      '.mod-invoice .p-signatures{margin-top:12mm;text-align:left}',
       '.mod-invoice .p-sign-line{display:none}',
       '.mod-invoice .p-sign-row{gap:6mm}',
-      '.mod-invoice .p-pvo-paper{width:190mm;max-width:190mm;min-height:270mm;padding:17mm 13mm 10mm;font-size:9pt}',
+      '.mod-invoice .p-pvo-paper{width:190mm;max-width:190mm;min-height:270mm;padding:17mm 13mm 10mm;font:9pt/1.25 "Times New Roman",serif}',
       '.mod-invoice .p-pvo-paper .mi-paper-logo{left:3mm;top:5mm;width:24mm;height:24mm}',
       '.mod-invoice .p-pvo-paper .p-company-block{margin-left:28mm;text-align:left;min-height:28mm}',
       '.mod-invoice .p-pvo-top{grid-template-columns:1fr 1fr 1fr;margin:5mm 0 4mm}',
@@ -202,9 +202,9 @@
       '.mod-invoice .p-meter-names{display:flex;flex-direction:column;align-items:flex-start;gap:2mm;text-align:left;margin:4mm 0}',
       '.mod-invoice .p-meter-check{display:inline-block;width:4mm;height:4mm;border:1px solid #111;margin-right:3mm;vertical-align:middle}',
       '.mod-invoice .p-meter-reading{gap:3mm;margin:4mm 0}.mod-invoice .p-meter-value{min-width:35mm;min-height:8mm;border:1px solid #111;text-align:left}',
-      '.mod-invoice .p-pvo-sign{text-align:left;margin-top:8mm}.mod-invoice .p-pvo-sign-row{align-items:start;text-align:left}.mod-invoice .p-pvo-sign-row:first-child>div{text-decoration:underline}',
+      '.mod-invoice .p-pvo-sign{text-align:left;margin-top:5mm}.mod-invoice .p-pvo-sign-row{align-items:start;text-align:left;line-height:1.15}.mod-invoice .p-pvo-sign-row:first-child>div{text-decoration:underline}.mod-invoice .p-pvo-sign-gap{height:2mm!important}',
       '.mod-invoice .p-note{border:0;margin-top:12mm;padding:0;white-space:nowrap}.mod-invoice .p-note strong{display:inline-block;text-decoration:underline;margin-right:18mm}',
-      '@media print{.mod-invoice .p-issue-paper,.mod-invoice .p-pvo-paper{width:190mm!important;max-width:none!important;min-height:270mm!important;padding:8mm 13mm!important}.mod-invoice .p-pvo-paper{padding:17mm 13mm 10mm!important}.mod-invoice .p-signatures{margin-top:25mm!important}.mod-invoice .p-pvo-sign{margin-top:8mm!important}}',
+      '@media print{.mod-invoice .p-issue-paper,.mod-invoice .p-pvo-paper{width:190mm!important;max-width:none!important;min-height:0!important;padding:8mm 13mm!important;font-family:\"Times New Roman\",serif!important}.mod-invoice .p-pvo-paper{padding:17mm 13mm 10mm!important}.mod-invoice .p-signatures{margin-top:12mm!important}.mod-invoice .p-pvo-sign{margin-top:5mm!important}.mod-invoice .p-pvo-sign-gap{height:2mm!important}}',
       '@media(max-width:900px){.mod-invoice .mi-layout{grid-template-columns:1fr}.mod-invoice .mi-form{grid-row:2}.mod-invoice .mi-paper-side{grid-row:1}}',
       '@media(max-width:520px){.mod-invoice .mi-tabs{gap:16px}.mod-invoice .tnld-paper{padding:12px 9px;font-size:8.2pt}.mod-invoice .p-company-lo{font-size:10pt}.mod-invoice .p-company-en{font-size:8.7pt}.mod-invoice .p-grid{font-size:6.7pt}.mod-invoice .p-grid th,.mod-invoice .p-grid td{padding:2px}.mod-invoice .p-issue-fields{grid-template-columns:1fr;gap:0}.mod-invoice .p-issue-fields .p-wide{grid-column:auto}.mod-invoice .p-issue-top{gap:5px}.mod-invoice .p-signatures{gap:3px;font-size:6.5pt}.mod-invoice .p-sign-en{font-size:6.3pt}.mod-invoice .p-pvo-top{grid-template-columns:1fr 1.2fr .6fr;font-size:7pt}.mod-invoice .p-pvo-top .p-title{font-size:9pt}.mod-invoice .p-pvo-fields{font-size:7pt;gap:0 5px}.mod-invoice .p-pvo-sign{gap:3px;font-size:6pt}.mod-invoice .p-note{font-size:6.8pt}.mod-invoice .p-totals{width:75%}}',
       '@media print{.mod-invoice .mi-layout{display:block}.mod-invoice .mi-form,.mod-invoice .mi-list-card,.mod-invoice .mi-tabs{display:none!important}.mod-invoice .mi-paper-side{display:block}.mod-invoice .mi-paper-tools{display:none!important}.mod-invoice .tnld-paper{width:190mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:8.4pt!important;line-height:1.19!important}.mod-invoice .p-grid{font-size:7.8pt!important}.mod-invoice .p-signatures{margin-top:10px}.mod-invoice .p-pvo-sign{margin-top:7px}.mod-invoice .p-note{margin-top:6px}}'
@@ -239,6 +239,7 @@
       lab.appendChild(el('span', null, label));
       var input = el('input');
       input.type = 'text';
+      input.id = 'mi-field-' + key;
       input.value = value === undefined || value === null ? '' : value;
       input.addEventListener('input', function () { onChange(input.value); renderPaper(); });
       lab.appendChild(input);
@@ -251,14 +252,17 @@
     function recordBook(parent) {
       if (!global.TNLDStore || !global.TNLDStore.listRecords) return;
       var box=el('section','mi-list-card mi-records'); box.appendChild(el('h2',null,'Saved records'));
-      [['customer','Customer','customer'],['seal','Seal ID','sealNo'],['vehicle','Vehicle','plateNo'],['driver','Driver','transporter'],['product','Product','product'],['supplier','Supplier','supplier']].forEach(function(item){
+      var d=state.doc;
+      var items=d.type==='issue' ? [['customer','Customer','customer'],['seal','Seal ID','sealNo'],['vehicle','Vehicle','truck'],['driver','Driver','driver'],['product','Product','product']] : [['customer','Customer','customer'],['vehicle','Plate No','plateNo'],['driver','Transporter','transporter'],['product','Product','product']];
+      items.forEach(function(item){
         var row=el('div','mi-record-row'), select=document.createElement('select'), input=document.createElement('input');
         select.setAttribute('aria-label',item[1]+' saved records'); var empty=el('option',null,'Select '+item[1]);empty.value='';select.appendChild(empty);
         global.TNLDStore.listRecords(item[0]).forEach(function(r){var o=el('option',null,r.value);o.value=r.id;select.appendChild(o)});
         input.placeholder='Add or edit '+item[1]; input.setAttribute('aria-label',item[1]+' record value');
         var add=el('button','mi-action','Save'),del=el('button','mi-action','Delete'); add.type='button';del.type='button';
-        select.onchange=function(){var r=global.TNLDStore.listRecords(item[0]).find(function(x){return x.id===select.value});if(r)input.value=r.value};
-        add.onclick=function(){var r=global.TNLDStore.saveRecord(item[0],input.value,select.value||undefined);if(!r)return;var d=state.doc;if(item[2]==='product'){if(d.type==='pvo')d.pvoLines[0].product=r.value;else d.lines[0].product=r.value}else if(item[2]==='supplier'){d.origin=r.value}else d[item[2]]=r.value;drawForm();renderPaper()};
+        function apply(value) { var doc=state.doc; if(item[2]==='product'){if(doc.type==='pvo')doc.pvoLines[0].product=value;else doc.lines[0].product=value;}else doc[item[2]]=value; updateAliases(); var target=form.querySelector('#mi-field-'+item[2]); if(target)target.value=value; renderPaper(); }
+        select.onchange=function(){var r=global.TNLDStore.listRecords(item[0]).find(function(x){return x.id===select.value});if(r){input.value=r.value;apply(r.value)}};
+        add.onclick=function(){var r=global.TNLDStore.saveRecord(item[0],input.value,select.value||undefined);if(!r)return;apply(r.value);drawForm()};
         del.onclick=function(){if(select.value){global.TNLDStore.removeRecord(item[0],select.value);drawForm()}};
         row.append(select,input,add,del);box.appendChild(row);
       }); parent.appendChild(box);
@@ -273,25 +277,23 @@
     function issuePaper(d) {
       var paper = el('div', 'tnld-paper p-issue-paper');
       var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-invoice-mark.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
-      var depotIdentity = el('div', 'p-depot-identity');
-      depotIdentity.appendChild(el('div', null, 'ສາງນໍ້າມັນພີວີອອຍ ປາກເຊ 1'));
-      depotIdentity.appendChild(el('div', null, 'PVOILL LAO Pakse 01 Depot'));
-      paper.appendChild(depotIdentity);
-      var title = el('div', 'p-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ');
-      paper.appendChild(title);
-      paper.appendChild(el('div', 'p-subtitle', 'Stock Outbound'));
       var top = el('div', 'p-issue-top');
-      function issueHeaderRow(leftText, label, value) {
+      var depotIdentity = el('div', 'p-depot-identity');
+      depotIdentity.appendChild(el('div', null, d.origin || ''));
+      depotIdentity.appendChild(el('div', null, d.destination || ''));
+      top.appendChild(depotIdentity);
+      var titleBlock = el('div', 'p-issue-title-block');
+      titleBlock.appendChild(el('div', 'p-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ'));
+      titleBlock.appendChild(el('div', 'p-subtitle', 'Stock Outbound'));
+      function issueHeaderRow(label, value) {
         var row = el('div', 'p-issue-header-row');
-        row.appendChild(el('div', null, leftText));
-        var right = el('div', 'p-issue-field-right');
-        right.appendChild(el('span', null, label));
-        right.appendChild(el('span', 'p-value', value || ''));
-        row.appendChild(right);
-        top.appendChild(row);
+        row.appendChild(el('span', null, label));
+        row.appendChild(el('span', 'p-value', value || ''));
+        titleBlock.appendChild(row);
       }
-      issueHeaderRow(d.origin || '', 'ເລກທີ/Doc No', d.docNo);
-      issueHeaderRow(d.destination || '', 'ວັນທີ/ Date', d.date);
+      issueHeaderRow('ເລກທີ/Doc No', d.docNo);
+      issueHeaderRow('ວັນທີ/ Date', d.date);
+      top.appendChild(titleBlock);
       paper.appendChild(top);
 
       var fields = el('div', 'p-issue-fields');
@@ -302,7 +304,7 @@
       fields.appendChild(labelValue('ຊື່້ລູກຄ້າ/ Customer Name:', d.customer, 'p-wide'));
       fields.appendChild(labelValue('ທີ່ຢູ່/ Adress:', d.address, 'p-wide'));
       fields.appendChild(labelValue('ຮູບການຂົນສົ່ງ/ Transport Method:', d.transportMethod));
-      fields.appendChild(labelValue('ທະບຽນລົດ/ Vehicle No.', d.truck));
+      fields.appendChild(labelValue('ທະບຽນລົດ/ Vehicle No.', d.truck || d.plateNo));
       fields.appendChild(labelValue('ຊືື່ຄົນຂັບ/ Driver Name:', d.driver, 'p-wide'));
       paper.appendChild(fields);
 
@@ -319,10 +321,9 @@
       d.lines = d.lines.slice(0, 2);
       while (d.lines.length < 2) d.lines.push({ product: ISSUE_PRODUCTS[d.lines.length].name, qty: '', price: '' });
       d.lines.forEach(function (line, i) {
-        line.product = ISSUE_PRODUCTS[i].name;
         var tr = el('tr');
         tr.appendChild(el('td', 'p-center', String(i + 1)));
-        tr.appendChild(el('td', null, ISSUE_PRODUCTS[i].name));
+        tr.appendChild(el('td', null, line.product || ''));
         tr.appendChild(el('td', 'p-right', line.qty ? fmt(num(line.qty)) : ''));
         tr.appendChild(el('td', 'p-center', ISSUE_PRODUCTS[i].unit));
         tr.appendChild(el('td', 'p-right', line.price ? fmt(num(line.price)) : ''));
@@ -342,7 +343,7 @@
       }
       sumRow('ລວມມູນຄ່າຂາຍບໍ່ມີອາກອນ', totals.subtotal, false);
       sumRow('Total Amount W/O VAT', null, false);
-      sumRow('ອາກອນມູນຄ່າເພີ່ມ VAT (10%)', totals.vat, false);
+      sumRow('ອາກອນມູນຄ່າເພີ່ມ VAT (' + (num(d.vatRate) === null ? '—' : fmt(num(d.vatRate)) + '%') + ')', totals.vat, false);
       sumRow('ລວມມູນຄ່າຂາຍທັງໝົດ', totals.total, true);
       sumRow('Total Amount Include VAT', null, true);
       paper.appendChild(sums);
@@ -528,6 +529,7 @@
         editField(grid, 'API:', 'api');
         editField(grid, 'Seal ID:', 'sealNo');
         editField(grid, 'ວັນທີ:', 'issueDate');
+        field(grid, 'Product', 'product', d.lines[0].product, function (value) { d.lines[0].product=value; updateAliases(); });
       } else {
         editField(grid, 'PKSD no.:', 'pksdNo');
         editField(grid, 'ຊື່ລູກຄ້າ: / Customer', 'customer');
@@ -551,7 +553,7 @@
         tr.appendChild(el('td', null, d.type === 'issue' ? (i + 1) + ' · ' + ISSUE_PRODUCTS[i].name : String(i + 1)));
         if (d.type === 'pvo') {
           var productCell = el('td');
-          var productInput = el('input'); productInput.value = line.product || '';
+          var productInput = el('input'); productInput.id='mi-field-product'; productInput.value = line.product || '';
           productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); renderPaper(); });
           productCell.appendChild(productInput); tr.appendChild(productCell);
         }
