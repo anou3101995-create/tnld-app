@@ -221,7 +221,8 @@
     style();
     root.classList.add('mod-invoice');
     root.textContent = '';
-    var state = { doc: blank('issue'), editingId: null, refs: {} };
+    var initialType = new URLSearchParams(global.location.search).get('doc') === 'pvo' ? 'pvo' : 'issue';
+    var state = { doc: blank(initialType), editingId: null, refs: {} };
     var tabs = el('div', 'mi-tabs');
     var layout = el('div', 'mi-layout');
     var paperSide = el('div', 'mi-paper-side');
