@@ -4,24 +4,26 @@
 
   var DEPOTS = {
     IRPC: {
-      label: 'IRPC', no: '', date: '',
+      label: 'IRPC', no: '1605/ PVO- Depot TNL', date: '12/12/2026',
       supplier: [
         'The IRPC PUBLIC COMPANY LIMITED',
         '555/2, Energy Complex, Building B, 9th Floor, Vibhavadi Rangsit Road, Chatuchak District,',
         'Bangkok 10900, Thailand.',
         'Tel: (038) 611-333,613-571-5'
-      ], po: '',
-      filled: 'Regular 91'
+      ], po: 'No: 4275/ PVOIL   Date: 07/11/2026',
+      filled: 'Regular 91', remark: 'Remark: Cargo Receipt for PVO-TNLD',
+      sample: [['', ''], ['96,000', '0.6248'], ['210,000', '0.8671'], ['', '']]
     },
     BSRC: {
-      label: 'BSRC', no: '', date: '',
+      label: 'BSRC', no: '1538/ PVO-Depot TNL', date: '04/10/2026',
       supplier: [
         'Bangchak Sriracha Public Company Limited',
         'Head Office: 3195/21-29 Rama IV Road, Klong Ton, Klong Toey District, Bangkok 10110.',
         'Bangkok Office, VTT FL.22nd',
         'Tel.: +66(0)203358888 FAX: 02-335-8000'
-      ], po: '',
-      filled: 'Gasoil'
+      ], po: 'No: 4061/ PVOIL   Date: 01/10/2026',
+      filled: 'Gasoil', remark: 'Remark: Cargo Receipt for PVO-TNLD',
+      sample: [['', ''], ['', ''], ['126,000', '0.9500'], ['', '']]
     },
     PTT: {
       // The PTT paper opens with the filled template shown by the Owner (red values, editable):
@@ -37,12 +39,14 @@
       sample: [['48,000', '0.6588'], ['240,000', '0.6248'], ['630,000', '0.8823'], ['', '']]
     },
     SPRC: {
-      label: 'SPRC', no: '', date: '',
+      label: 'SPRC', no: '1618/ PVO-Depot TNL', date: '12.12.2026',
       supplier: [
-        'STAR FULE MARKETING LIMITED Head office: 19 TOWER 3, SCB Park, 7th floor Ratchapisek Road, Chatuchak, BANGKOK Thailand 10900.',
+        'STAR FULE MARKETING LIMITED',
+        'Head office: 19 TOWER 3, SCB Park, 7th floor Ratchapisek Road, Chatuchak, BANGKOK Thailand 10900.',
         'Tel.: +66(0)20783500'
-      ], po: '',
-      filled: 'Gasoil'
+      ], po: 'No: 4274 / PVOIL   Date: 07/12/2026',
+      filled: 'Gasoil', remark: 'Remark: Cargo Receipt for PVO-TNLD',
+      sample: [['', ''], ['', ''], ['210,000', '0.8800'], ['', '']]
     }
   };
   var ORDER = ['PTT', 'IRPC', 'SPRC', 'BSRC'];
@@ -185,80 +189,109 @@
       ,'.cargo-receipt .cr-hint{font-size:12px;color:#475569;align-self:center;margin-left:6px}'
       ,'@media print{.cargo-receipt .cr-paper{zoom:1!important}.cargo-receipt .cr-in,.cargo-receipt .cr-in:focus{background:transparent!important;box-shadow:none!important;color:inherit!important}}'
       ,'.cargo-receipt .cr-paper{padding-top:0!important}'
-      ,'@media print{.cargo-receipt .cr-paper table{width:88%!important;position:relative;left:3.9mm}.cargo-receipt .cr-paper th{height:18.4mm!important;vertical-align:top!important;padding-top:.3mm!important}.cargo-receipt .cr-paper td{height:9.45mm!important}.cargo-receipt .cr-paper .cr-remark,.cargo-receipt .cr-paper .cr-po,.cargo-receipt .cr-paper .cr-closing{margin-left:23mm!important}.cargo-receipt .cr-paper .cr-depot{margin-right:9.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{padding-top:22mm!important;min-height:262.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper{padding-top:11.5mm!important;min-height:235mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper{padding-top:11.5mm!important;min-height:252mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper{padding-top:11.5mm!important;min-height:255mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper table{width:88%!important;left:6.9mm;margin-top:8.2mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-title{margin-top:5.65mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper table{margin-top:3.95mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper table{margin-top:16.1mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper table{margin-top:23.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-top:5.3mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-remark{margin-top:-.9mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-po{margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-po{margin-top:4.5mm!important;margin-left:32.8mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-po{margin-top:4mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{margin-top:13.3mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-closing{margin-top:3.9mm!important;margin-left:20mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-closing{margin-top:4.3mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-left:20mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper .cr-depot{margin-right:7.3mm!important;margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-sign-space,.cargo-receipt[data-cargo-variant="BSRC"] .cr-sign-space{height:0!important;min-height:0!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}.cargo-receipt .cr-logo{width:11mm!important;height:16.5mm!important;object-fit:contain!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:7.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-logo{left:45.9mm!important;top:8.1mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-logo,.cargo-receipt[data-cargo-variant="BSRC"] .cr-logo{left:45.2mm!important;top:11.4mm!important}}'
+      ,'@media print{.cargo-receipt .cr-paper table{width:88%!important;position:relative;left:3.9mm}.cargo-receipt .cr-paper th{height:18.4mm!important;vertical-align:top!important;padding-top:.3mm!important}.cargo-receipt .cr-paper td{height:9.45mm!important}.cargo-receipt .cr-paper .cr-remark,.cargo-receipt .cr-paper .cr-po,.cargo-receipt .cr-paper .cr-closing{margin-left:23mm!important}.cargo-receipt .cr-paper .cr-depot{margin-right:9.1mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{padding-top:22mm!important;min-height:262.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper{padding-top:11.5mm!important;min-height:235mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper{padding-top:11.5mm!important;min-height:252mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper{padding-top:11.5mm!important;min-height:255mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper table{width:88%!important;left:6.9mm;margin-top:8.2mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-title{margin-top:5.65mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-paper table{margin-top:3.95mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper table{margin-top:4mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper table{margin-top:4.8mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-top:5.3mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-remark{margin-top:0mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-remark{margin-top:1.4mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-po{margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-po{margin-top:2mm!important;margin-left:32.8mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-po{margin-top:4mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{margin-top:13.3mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-closing{margin-top:2.5mm!important;margin-left:20mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-closing{margin-top:4.3mm!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-left:20mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper .cr-depot{margin-right:7.3mm!important;margin-top:4mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-sign-space,.cargo-receipt[data-cargo-variant="BSRC"] .cr-sign-space{height:0!important;min-height:0!important}.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}.cargo-receipt .cr-logo{width:11mm!important;height:16.5mm!important;object-fit:contain!important}.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:7.8mm!important}.cargo-receipt[data-cargo-variant="IRPC"] .cr-logo{left:49.7mm!important;top:19.3mm!important}.cargo-receipt[data-cargo-variant="SPRC"] .cr-logo,.cargo-receipt[data-cargo-variant="BSRC"] .cr-logo{left:49.7mm!important;top:19.3mm!important}}'
       // ---- Owner template look for PTT (same geometry on screen and in print, like the original paper) ----
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{display:flex;flex-direction:column;padding-top:12.8mm!important;min-height:267.25mm!important;height:auto;font-size:12pt!important;line-height:16.1pt!important;font-family:"Times New Roman",serif!important;color:#000}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper p,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper td,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper span,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper input,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper textarea,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-meta-row{font-family:"Times New Roman",serif!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head{font-family:"Phetsarath OT","Saysettha OT",sans-serif!important;font-size:12pt!important;line-height:16.2pt!important;min-height:0!important;padding:0 0 0 12.4mm}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p{margin:0!important;line-height:16.2pt!important;font-family:"Phetsarath OT","Saysettha OT",sans-serif!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(-n+5){line-height:20.6pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(1),.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(2),.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(4){letter-spacing:0.23mm}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(3){font-size:8.5pt!important;line-height:20.6pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head .cr-company{font-size:12pt!important;font-weight:400!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper-head p:nth-of-type(4){font-weight:700!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:19.3mm!important;width:11mm!important;height:16.5mm!important;object-fit:contain!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-meta{font-size:12pt!important;line-height:16pt!important;margin:5.3mm 0 0!important;padding:0 10.55mm 0 0!important;white-space:pre-line;text-align:right}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-meta .cr-in{min-width:0!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-meta-row{display:block}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-title{font-size:12pt!important;line-height:14pt!important;margin:5mm 0 2.25mm!important;font-weight:700!important;box-sizing:border-box;padding-left:13.6mm!important;text-underline-offset:4px!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-intro{font-size:12pt!important;line-height:19.2pt!important;margin:0 0 2mm 23mm!important;width:156mm;max-width:100%;padding:0!important;text-indent:12.3mm!important;text-align:left!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-lead{font-size:12pt!important;line-height:16.1pt!important;text-indent:22.4mm!important;margin:-.45mm 0 1mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-in{color:#ff0000!important;caret-color:#ff0000}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror-wrap{position:relative;display:inline-block}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror{position:absolute;left:0;top:0;white-space:pre;pointer-events:none;z-index:1}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror .cr-mir-po-rest{text-decoration:underline double #2b579a!important;text-decoration-thickness:1px;text-underline-offset:1.5px}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror .cr-mir-strong{color:#ff0000}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror.cr-mirror-no .cr-mir-strong{font-weight:700}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror .cr-mir-rest{color:#000}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror-wrap .cr-in{color:transparent!important;caret-color:#ff0000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-mirror-wrap .cr-in:focus{background:transparent!important;box-shadow:none!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-intro .cr-in{color:#000!important;text-decoration-line:underline!important;text-decoration-style:wavy!important;text-decoration-color:#ff0000!important;text-decoration-skip-ink:none!important;text-underline-offset:-0.5px}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] input.cr-in.cr-buyer{color:#ff0000!important;font-weight:700!important;font-size:12pt!important;text-indent:-14.7mm!important;line-height:16.1pt!important;margin-top:.4mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] textarea.cr-in.cr-address{color:#ff0000!important;font-weight:700!important;font-size:11.3pt!important;text-align:left!important;text-indent:0!important;margin:-1.2mm 0 -0.8mm 23mm!important;width:155mm!important;line-height:15.4pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-product-name{font-weight:400!important;padding:0!important;line-height:13pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-product-name.cr-product-premium{background:#ffff00!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-product-name.cr-product-regular{background:#ff0000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-product-name.cr-product-gasoil{background:#808080!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-product-name .cr-in{color:#000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-remark .cr-in{color:#000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-num{color:#ff0000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-num,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-num .cr-in{text-align:center!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper .cr-total-label{font-weight:700!important;color:#000!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper table{width:88%!important;position:relative;left:3.9mm;margin:2.75mm auto 0!important;border-collapse:collapse;table-layout:fixed}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th,.cargo-receipt[data-cargo-variant="PTT"] .cr-paper td{border:1px solid #bfbfbf!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th:nth-child(1){width:23.1%!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th:nth-child(2){width:25.1%!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th:nth-child(3){width:23.5%!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th:nth-child(4){width:13.8%!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th:nth-child(5){width:14.5%!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper th{height:18.45mm!important;vertical-align:top!important;padding:0 1.5mm!important;font-weight:700!important;font-size:12pt!important;line-height:14.2pt!important;text-align:left;background:#fff!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper td{height:9.8mm!important;vertical-align:top!important;padding:0 1.5mm!important;font-size:12pt!important;line-height:12pt!important;font-weight:400!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(1) td{height:10.18mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(2) td{height:10.18mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(3) td{height:10.18mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(4) td{height:9.8mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(5) td{height:9.42mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(6) td{height:9.05mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr{background:#ffffff!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody td{background-color:#ffffff}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(odd) td{background-color:#f2f2f2}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody tr:nth-child(even) td:first-child{background-color:#f2f2f2}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper tbody td[rowspan]{background-color:#f2f2f2!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-sign-space{height:0!important;min-height:0!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-remark{margin:0 0 0 23mm!important;line-height:16.1pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-po{margin:3mm 0 0 23mm!important;line-height:16.1pt!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-po .cr-po-date-label{display:inline-block;margin-left:18.1mm}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{font-size:11pt!important;line-height:14pt!important;margin:12.9mm 0 0 23mm!important}'
-      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-depot{font-size:11pt!important;line-height:14pt!important;margin:auto 9.1mm 0 0!important;text-align:right}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper{display:flex;flex-direction:column;padding-top:12.8mm!important;min-height:277mm!important;height:auto;font-size:12pt!important;line-height:16.1pt!important;font-family:"Times New Roman",serif!important;color:#000}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper p,.cargo-receipt[data-cargo-variant] .cr-paper td,.cargo-receipt[data-cargo-variant] .cr-paper th,.cargo-receipt[data-cargo-variant] .cr-paper span,.cargo-receipt[data-cargo-variant] .cr-paper input,.cargo-receipt[data-cargo-variant] .cr-paper textarea,.cargo-receipt[data-cargo-variant] .cr-paper .cr-meta-row{font-family:"Times New Roman",serif!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head{font-family:"Phetsarath OT","Saysettha OT",sans-serif!important;font-size:12pt!important;line-height:16.2pt!important;min-height:0!important;padding:0 0 0 12.4mm}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head p{margin:0!important;line-height:16.2pt!important;font-family:"Phetsarath OT","Saysettha OT",sans-serif!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(-n+5){line-height:20.6pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(1),.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(2),.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(4){letter-spacing:0.23mm}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(3){font-size:8.5pt!important;line-height:20.6pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head .cr-company{font-size:12pt!important;font-weight:400!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper-head p:nth-of-type(4){font-weight:700!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-logo{left:49.7mm!important;top:19.3mm!important;width:11mm!important;height:16.5mm!important;object-fit:contain!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-meta{font-size:12pt!important;line-height:16pt!important;margin:5.3mm 0 0!important;padding:0 10.55mm 0 0!important;white-space:pre-line;text-align:right}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-meta .cr-in{min-width:0!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-meta-row{display:block}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-title{font-size:12pt!important;line-height:14pt!important;margin:5mm 0 2.25mm!important;font-weight:700!important;box-sizing:border-box;padding-left:13.6mm!important;text-underline-offset:4px!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-intro{font-size:12pt!important;line-height:19.2pt!important;margin:0 0 2mm 23mm!important;width:156mm;max-width:100%;padding:0!important;text-indent:12.3mm!important;text-align:left!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-lead{font-size:12pt!important;line-height:16.1pt!important;text-indent:22.4mm!important;margin:-.45mm 0 1mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-in{color:#ff0000!important;caret-color:#ff0000}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror-wrap{position:relative;display:inline-block}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror{position:absolute;left:0;top:0;white-space:pre;pointer-events:none;z-index:1}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror .cr-mir-po-rest{text-decoration:underline double #ff0000!important;text-decoration-thickness:1px;text-underline-offset:1.5px}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror.cr-mirror-po .cr-mir-strong{font-weight:700}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror .cr-mir-strong{color:#ff0000}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror.cr-mirror-no .cr-mir-strong{font-weight:700}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror .cr-mir-rest{color:#ff0000}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror-wrap .cr-in{color:transparent!important;caret-color:#ff0000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-mirror-wrap .cr-in:focus{background:transparent!important;box-shadow:none!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-intro .cr-in{color:#ff0000!important;text-decoration:none!important}'
+      ,'.cargo-receipt[data-cargo-variant] input.cr-in.cr-buyer{color:#ff0000!important;font-weight:700!important;font-size:12pt!important;text-indent:-14.7mm!important;line-height:16.1pt!important;margin-top:.4mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] textarea.cr-in.cr-address{color:#ff0000!important;font-weight:700!important;font-size:11.3pt!important;text-align:left!important;text-indent:0!important;margin:-1.2mm 0 -0.8mm 23mm!important;width:155mm!important;line-height:15.4pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-product-name{font-weight:400!important;padding:0!important;line-height:13pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-product-name.cr-product-premium{background:#ffff00!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-product-name.cr-product-regular{background:#ff0000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-product-name.cr-product-gasoil{background:#808080!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper .cr-product-name .cr-in{color:#000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper .cr-remark .cr-in{color:#ff0000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper .cr-num{color:#ff0000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper .cr-num,.cargo-receipt[data-cargo-variant] .cr-paper .cr-num .cr-in{text-align:center!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper .cr-total-label{font-weight:700!important;color:#000!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper table{width:88%!important;position:relative;left:3.9mm;margin:2.75mm auto 0!important;border-collapse:collapse;table-layout:fixed}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th,.cargo-receipt[data-cargo-variant] .cr-paper td{border:1px solid #bfbfbf!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th:nth-child(1){width:23.1%!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th:nth-child(2){width:25.1%!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th:nth-child(3){width:23.5%!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th:nth-child(4){width:13.8%!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th:nth-child(5){width:14.5%!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper th{height:18.45mm!important;vertical-align:top!important;padding:0 1.5mm!important;font-weight:700!important;font-size:12pt!important;line-height:14.2pt!important;text-align:left;background:#fff!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper td{height:9.8mm!important;vertical-align:top!important;padding:0 1.5mm!important;font-size:12pt!important;line-height:12pt!important;font-weight:400!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(1) td{height:10.18mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(2) td{height:10.18mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(3) td{height:10.18mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(4) td{height:9.8mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(5) td{height:9.42mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(6) td{height:9.05mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr{background:#ffffff!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody td{background-color:#ffffff}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(odd) td{background-color:#f2f2f2}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody tr:nth-child(even) td:first-child{background-color:#f2f2f2}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-paper tbody td[rowspan]{background-color:#f2f2f2!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-sign-space{height:0!important;min-height:0!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-remark{margin:0 0 0 23mm!important;line-height:16.1pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-po{margin:3mm 0 0 23mm!important;line-height:16.1pt!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-po .cr-po-date-label{display:inline-block;margin-left:18.1mm}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-closing{font-size:11pt!important;line-height:14pt!important;margin:12.9mm 0 0 23mm!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-depot{font-size:11pt!important;line-height:14pt!important;margin:4mm 9.1mm 0 0!important;text-align:right}'
+      // ---- per-depot geometry (same on screen and in print); each depot keeps its own original rhythm ----
+      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-paper{padding-top:12.8mm!important;min-height:277mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-logo{left:49.7mm!important;top:19.3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="PTT"] .cr-closing{margin-top:8mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper{padding-top:11.5mm!important;min-height:277mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-logo{left:49.7mm!important;top:19.3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper table{left:6.9mm!important;margin-top:3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] textarea.cr-in.cr-address{width:166mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-remark{margin-top:1.4mm!important;margin-left:20mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-po{margin-top:2mm!important;margin-left:32.8mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-closing{margin-top:2.5mm!important;margin-left:20mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="IRPC"] .cr-paper .cr-depot{margin-right:7.3mm!important;margin-top:4mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper{padding-top:11.5mm!important;min-height:277mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-logo{left:49.7mm!important;top:19.3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper table{margin-top:4mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-remark{margin-top:0mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-po{margin-top:4mm!important;margin-left:35.7mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-closing{margin-top:4.3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="SPRC"] .cr-paper .cr-depot{margin-top:5mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper{padding-top:11.5mm!important;min-height:277mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-logo{left:49.7mm!important;top:19.3mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper table{margin-top:4.8mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-remark{margin-top:1.4mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}'
+      ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}'
     ].join('\n');
     document.head.appendChild(css);
     if (!printHooksDone) {
       printHooksDone = true;
       global.addEventListener('beforeprint', function () {
-        if (!document.querySelector('.cargo-receipt')) return;
+        var host = document.querySelector('.cargo-receipt');
+        var sec = document.getElementById('screen-cargo');
+        if (!host || (sec && sec.hidden)) { var stale = document.getElementById('cargo-a4-page'); if (stale) stale.remove(); return; }
         var page = document.getElementById('cargo-a4-page');
         if (!page) { page = el('style'); page.id = 'cargo-a4-page'; document.head.appendChild(page); }
-        page.textContent = document.querySelector('.cargo-receipt[data-cargo-variant="IRPC"]') ? '@page{size:Letter portrait;margin:10mm}' : '@page{size:A4 portrait;margin:10mm}';
+        page.textContent = '@page{size:A4 portrait;margin:10mm}';
       });
       global.addEventListener('afterprint', function () {
         var page = document.getElementById('cargo-a4-page'); if (page) page.remove();
@@ -354,19 +387,18 @@
       return n === null ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
     function refreshTotals() {
-      var d = state.doc, litresTotal = null;
+      var d = state.doc, totals = docTotals(d.products);
       d.products.forEach(function (product, i) {
         var q = number(product.litres), p = number(product.price), cell = paperRefs['amount-' + i];
-        if (q !== null) litresTotal = (litresTotal || 0) + q;
-        if (cell) cell.textContent = q === null || p === null ? '' : money(q * p);
+        if (cell) cell.textContent = q === null || p === null ? '' : money(Math.round(q * p * 100) / 100);
       });
-      var total = dTotal(d.products);
-      var lit = qtyText(litresTotal);
-      if (paperRefs.totalProduct) paperRefs.totalProduct.textContent = total ? money(total) : '';
-      if (paperRefs.totalGrand) paperRefs.totalGrand.textContent = total ? money(total) : '';
+      var lit = totals.litres === null ? '' : qtyText(totals.litres);
+      var amt = totals.counted ? money(totals.cents / 100) : '';
+      if (paperRefs.totalProduct) paperRefs.totalProduct.textContent = amt;
+      if (paperRefs.totalGrand) paperRefs.totalGrand.textContent = amt;
       if (paperRefs.totalProductLitres) paperRefs.totalProductLitres.textContent = lit;
       if (paperRefs.totalGrandLitres) paperRefs.totalGrandLitres.textContent = lit;
-      if (sumEls.length) { sumEls[0].textContent = 'Total Product = ' + (total ? money(total) : ''); sumEls[1].textContent = 'Grand Total = ' + (total ? money(total) : ''); }
+      if (sumEls.length) { sumEls[0].textContent = 'Total Product = ' + amt + (lit ? '  (' + lit + ' L)' : ''); sumEls[1].textContent = 'Grand Total = ' + amt + (lit ? '  (' + lit + ' L)' : ''); }
     }
     // Two-way live sync: typing on the paper or in the form updates both without rebuilding the paper (keeps focus/caret).
     function syncPaper() {
@@ -425,7 +457,7 @@
       // No:/Date: can be typed directly on the paper (and mirrored in the side form).
       var metaEl = el('div', 'cr-meta');
       var noRow = el('div', 'cr-meta-row'); noRow.appendChild(document.createTextNode('No: '));
-      var noIn = state.id === 'PTT' ? paperMirror(noRow, null, d.no, 'no', 'no') : paperInput(noRow, null, d.no, 'no'); noIn.size = Math.max(10, (d.no || '').length + 1); noIn.setAttribute('aria-label', 'Cargo document number'); metaEl.appendChild(noRow);
+      var noIn = paperMirror(noRow, null, d.no, 'no', 'no'); noIn.size = Math.max(10, (d.no || '').length + 1); noIn.setAttribute('aria-label', 'Cargo document number'); metaEl.appendChild(noRow);
       var dateRow = el('div', 'cr-meta-row'); dateRow.appendChild(document.createTextNode('Date: '));
       var dateIn = paperInput(dateRow, null, d.date, 'date'); dateIn.size = Math.max(10, (d.date || '').length + 1); dateIn.setAttribute('aria-label', 'Cargo document date'); metaEl.appendChild(dateRow);
       paper.appendChild(metaEl);
@@ -497,7 +529,7 @@
       paper.appendChild(remark);
       var po = el('p', 'cr-po');
       po.appendChild(document.createTextNode(state.id === 'PTT' ? 'As per Purchase orders No: ' : 'As per Purchase order No: '));
-      var poIn = state.id === 'PTT' ? paperMirror(po, null, d.poNo, 'poNo', 'po') : paperInput(po, null, d.poNo, 'poNo'); poIn.size = Math.max(14, (d.poNo || '').length + 1); poIn.setAttribute('aria-label', 'Purchase order no');
+      var poIn = paperMirror(po, null, d.poNo, 'poNo', 'po'); poIn.size = Math.max(14, (d.poNo || '').length + 1); poIn.setAttribute('aria-label', 'Purchase order no');
       if (state.id === 'PTT') po.appendChild(el('span', 'cr-po-date-label', 'Date: ')); else po.appendChild(document.createTextNode('   Date: '));
       var poDateIn = paperInput(po, 'cr-in-date', d.poDate, 'poDate'); poDateIn.size = Math.max(8, (d.poDate || '').length + 1); poDateIn.setAttribute('aria-label', 'PO date');
       paper.appendChild(po);
@@ -535,11 +567,11 @@
       });
       addField(form, 'Remark', state.doc.remark, function (v) { state.doc.remark = v; }, true, 'remark');
       recordBook(form, state.doc, function () { renderForm(); renderPaper(); }, function () { renderForm(); renderPaper(); });
-      var sum = dTotal(state.doc.products);
+      var totals = docTotals(state.doc.products), sumAmt = totals.counted ? money(totals.cents / 100) : '', sumLit = totals.litres === null ? '' : qtyText(totals.litres);
       var summary = el('div', 'cr-sum');
-      summary.appendChild(el('span', null, 'Amount = litres × unit price'));
-      var b1 = el('b', null, 'Total Product = ' + (sum ? money(sum) : ''));
-      var b2 = el('b', null, 'Grand Total = ' + (sum ? money(sum) : ''));
+      summary.appendChild(el('span', null, 'Total Product / Grand Total = sum of QUANTITIES IN LITRS (' + sumLit + ') and sum of Amount (USD) (' + sumAmt + ')'));
+      var b1 = el('b', null, 'Total Product = ' + sumAmt + (sumLit ? '  (' + sumLit + ' L)' : ''));
+      var b2 = el('b', null, 'Grand Total = ' + sumAmt + (sumLit ? '  (' + sumLit + ' L)' : ''));
       summary.appendChild(b1); summary.appendChild(b2); sumEls = [b1, b2];
       form.appendChild(summary);
       var actions = el('div', 'cr-toolbar');
@@ -593,11 +625,14 @@
       });
       form.appendChild(card);
     }
-    function dTotal(products) {
-      return products.reduce(function (sum, product) {
-        var litres = number(product.litres), price = number(product.price);
-        return litres === null || price === null ? sum : sum + litres * price;
-      }, 0);
+    function docTotals(products) {
+      var litres = null, cents = 0, counted = 0;
+      products.forEach(function (product) {
+        var q = number(product.litres), price = number(product.price);
+        if (q !== null) litres = (litres || 0) + q;
+        if (q !== null && price !== null) { cents += Math.round(q * price * 100); counted++; }
+      });
+      return { litres: litres, cents: cents, counted: counted };
     }
     ORDER.forEach(function (id) {
       var tab = el('button', 'cr-tab', DEPOTS[id].label);
@@ -609,7 +644,7 @@
       });
       toolbar.appendChild(tab);
     });
-    var hint = el('span', 'cr-hint', 'ພິມໃສ່ຊ່ອງໃນເຈ້ຍໄດ້ເລີຍ ຫຼື ແກ້ໃນຟອມທາງລຸ່ມ');
+    var hint = el('span', 'cr-hint', 'ຂໍ້ຄວາມສີແດງ = ຂໍ້ມູນທີ່ພິມແກ້ໄດ້ · ພິມໃສ່ໃນເຈ້ຍໄດ້ເລີຍ ຫຼື ແກ້ໃນຟອມທາງລຸ່ມ');
     toolbar.appendChild(hint);
     renderForm(); renderPaper();
   }
