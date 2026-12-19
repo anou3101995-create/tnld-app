@@ -212,6 +212,49 @@
     document.head.appendChild(css);
   }
 
+    // Exact A4 layouts traced field by field from the Owner originals:
+    // renders/Sheet1.pdf (Invoice issue) and renders/PVO-Bill-of-Loading-Sample.pdf.
+    // The paper is a real 210mm x 297mm sheet; every element is placed in PDF points
+    // at the original coordinates. Nothing here invents fields or sample values.
+    var exact = document.createElement('style');
+    exact.id = 'mod-invoice-exact-layout';
+    exact.textContent = [
+      '@media(min-width:1230px){.mod-invoice .mi-layout{grid-template-columns:minmax(0,1fr) clamp(340px,30vw,460px)!important;gap:18px!important}}',
+      '@media(max-width:1229px){.mod-invoice .mi-layout{display:grid!important;grid-template-columns:1fr!important}.mod-invoice .mi-paper-side{grid-row:1}.mod-invoice .mi-form{grid-row:2}}',
+      '.mod-invoice .mi-paper-side{overflow-x:auto;min-width:0}',
+      '.mod-invoice .tnld-paper.p-issue-paper,.mod-invoice .tnld-paper.p-pvo-paper{zoom:var(--tnld-paper-zoom,1);position:relative;display:block;box-sizing:border-box;width:210mm!important;max-width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;padding:0!important;margin:0 auto 10px;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 1px 5px rgba(15,23,42,.2);overflow:hidden;color:#111!important;font-family:var(--font-doc)!important;line-height:1.38!important}',
+      '.mod-invoice .tnld-paper.p-issue-paper{font-size:7.8pt!important}',
+      '.mod-invoice .tnld-paper.p-pvo-paper{font-size:9pt!important;color:#000!important}',
+      '.mod-invoice .ix-abs,.mod-invoice .pv-abs{position:absolute;display:block;margin:0;padding:0;white-space:nowrap;line-height:1.38;color:#111;background:none;border:0;font-family:inherit;text-decoration:none}',
+      '.mod-invoice .ix-abs{font-size:7.8pt}',
+      '.mod-invoice .ix-title{font-size:14pt!important;font-weight:700;line-height:1.4}',
+      '.mod-invoice .ix-depot{font-size:10.9pt!important;font-weight:700;line-height:1.4}',
+      '.mod-invoice .ix-r{text-align:right}.mod-invoice .ix-c{text-align:center}',
+      '.mod-invoice .ix-sign-la{font-weight:700}',
+      '.mod-invoice .ix-box{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;background:#f2f2f2;border:0}',
+      '.mod-invoice .ix-logo{position:absolute;display:block;border:0}',
+      '.mod-invoice .pv-abs{font-size:9pt;line-height:1.38;color:#000}',
+      '.mod-invoice .pv-lo{font-size:12.6pt!important;font-weight:700;line-height:1.4}',
+      '.mod-invoice .pv-bold{font-weight:700}',
+      '.mod-invoice .pv-small{font-size:7.2pt!important}',
+      '.mod-invoice .pv-title{font-size:12.6pt!important;font-weight:700;line-height:1.4}',
+      '.mod-invoice .pv-ul{text-decoration:underline;text-decoration-thickness:1pt;text-underline-offset:2pt}',
+      '.mod-invoice .pv-logo{position:absolute;display:block;border:0}',
+      '.mod-invoice .pv-input{position:absolute;display:flex;align-items:center;box-sizing:border-box;margin:0;padding:0 2pt;border:0.9pt solid #000;background:#fff;color:#000;font-family:inherit;font-size:8.6pt;font-weight:400;line-height:1.15;white-space:nowrap;overflow:hidden}',
+      '.mod-invoice .pv-input.pv-num{justify-content:flex-end}',
+      '.mod-invoice .pv-grid{position:absolute;border-collapse:collapse;border-spacing:0;table-layout:fixed;margin:0;padding:0;font-family:inherit;font-size:9pt;line-height:1.2;color:#000;background:#fff}',
+      '.mod-invoice .pv-grid th,.mod-invoice .pv-grid td{border:0.9pt solid #000;padding:0 3pt;margin:0;vertical-align:middle;text-align:center;font-family:inherit;font-size:9pt;font-weight:400;line-height:1.2;color:#000;background:#fff;overflow:hidden}',
+      '.mod-invoice .pv-grid th{height:22.1pt}',
+      '.mod-invoice .pv-grid td{height:22.9pt}',
+      '.mod-invoice .pv-grid .pv-r{text-align:right}.mod-invoice .pv-grid .pv-l{text-align:left}',
+      '.mod-invoice .pv-grid .pv-no{font-size:10.8pt}',
+      '.mod-invoice .pv-grid .pv-val{font-size:8.6pt}',
+      '.mod-invoice .pv-grand-box{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding:0 9pt;border:0.9pt solid #000;border-top:0;background:#fff;color:#000;font-family:inherit;font-size:10.8pt;font-weight:400;line-height:1}',
+      '.mod-invoice .pv-check{position:absolute;box-sizing:border-box;border:1.5pt solid #000;background:#fff}',
+      '@media print{.mod-invoice .tnld-paper.p-issue-paper,.mod-invoice .tnld-paper.p-pvo-paper{zoom:1!important;width:210mm!important;max-width:none!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:hidden!important}.mod-invoice .tnld-paper.p-issue-paper{font-size:7.8pt!important;line-height:1.38!important}.mod-invoice .tnld-paper.p-pvo-paper{font-size:9pt!important;line-height:1.38!important}}'
+    ].join('\n');
+    document.head.appendChild(exact);
+
   function mount(root) {
     if (!global.TNLDStore) {
       root.textContent = '';
@@ -253,7 +296,7 @@
       if (!global.TNLDStore || !global.TNLDStore.listRecords) return;
       var box=el('section','mi-list-card mi-records'); box.appendChild(el('h2',null,'Saved records'));
       var d=state.doc;
-      var items=d.type==='issue' ? [['customer','Customer','customer'],['seal','Seal ID','sealNo'],['vehicle','Vehicle','truck'],['driver','Driver','driver'],['product','Product','product']] : [['customer','Customer','customer'],['vehicle','Plate No','plateNo'],['driver','Transporter','transporter'],['product','Product','product']];
+      var items=d.type==='issue' ? [['customer','Customer','customer'],['seal','Seal ID','sealNo'],['vehicle','Vehicle','truck'],['driver','Driver','driver'],['product','Product','product']] : [['customer','Customer','customer'],['driver','Transporter','transporter'],['vehicle','Plate No','plateNo'],['product','Product','product']];
       items.forEach(function(item){
         var row=el('div','mi-record-row'), select=document.createElement('select'), input=document.createElement('input');
         select.setAttribute('aria-label',item[1]+' saved records'); var empty=el('option',null,'Select '+item[1]);empty.value='';select.appendChild(empty);
@@ -274,203 +317,238 @@
       row.appendChild(val);
       return row;
     }
+    function placeLine(parent, cls, text, x, y, w) {
+      var n = el('div', 'ix-abs' + (cls ? ' ' + cls : ''), text === undefined || text === null ? '' : String(text));
+      n.style.left = x + 'pt'; n.style.top = y + 'pt';
+      if (w !== undefined && w !== null) n.style.width = w + 'pt';
+      parent.appendChild(n); return n;
+    }
+    function fillBox(parent, x, y, w, h) {
+      var n = el('div', 'ix-box');
+      n.style.left = x + 'pt'; n.style.top = y + 'pt'; n.style.width = w + 'pt'; n.style.height = h + 'pt';
+      parent.appendChild(n); return n;
+    }
+    function pvText(parent, cls, text, x, y) {
+      var n = el('div', 'pv-abs' + (cls ? ' ' + cls : ''), text === undefined || text === null ? '' : String(text));
+      n.style.left = x + 'pt'; n.style.top = y + 'pt';
+      parent.appendChild(n); return n;
+    }
+    function pvInput(parent, cls, value, x, y, w, h) {
+      var n = el('div', 'pv-input' + (cls ? ' ' + cls : ''), value === undefined || value === null ? '' : String(value));
+      n.style.left = x + 'pt'; n.style.top = y + 'pt'; n.style.width = w + 'pt'; n.style.height = h + 'pt';
+      parent.appendChild(n); return n;
+    }
+    // Invoice issue paper: absolute positions in PDF points taken from the Owner original
+    // renders/Sheet1.pdf. Font sizes follow the original sheet (title 14pt, headings 10.9pt, body 7.8pt).
     function issuePaper(d) {
       var paper = el('div', 'tnld-paper p-issue-paper');
-      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-invoice-mark.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
-      var top = el('div', 'p-issue-top');
-      var depotIdentity = el('div', 'p-depot-identity');
-      depotIdentity.appendChild(el('div', null, d.origin || ''));
-      depotIdentity.appendChild(el('div', null, d.destination || ''));
-      top.appendChild(depotIdentity);
-      var titleBlock = el('div', 'p-issue-title-block');
-      titleBlock.appendChild(el('div', 'p-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ'));
-      titleBlock.appendChild(el('div', 'p-subtitle', 'Stock Outbound'));
-      function issueHeaderRow(label, value) {
-        var row = el('div', 'p-issue-header-row');
-        row.appendChild(el('span', null, label));
-        row.appendChild(el('span', 'p-value', value || ''));
-        titleBlock.appendChild(row);
-      }
-      issueHeaderRow('ເລກທີ/Doc No', d.docNo);
-      issueHeaderRow('ວັນທີ/ Date', d.date);
-      top.appendChild(titleBlock);
-      paper.appendChild(top);
+      var logo = el('img', 'ix-logo'); logo.src = 'assets/logos/pvoil-invoice-logo.png'; logo.alt = 'PVOIL';
+      logo.style.left = '144.9pt'; logo.style.top = '72.7pt'; logo.style.width = '46.1pt'; logo.style.height = '52.6pt'; paper.appendChild(logo);
 
-      var fields = el('div', 'p-issue-fields');
-      fields.appendChild(labelValue('Sale Order No.:', d.saleOrderNo));
-      fields.appendChild(labelValue('ວັນໝົດກໍານົດ/ Expired Date:', d.expiredDate));
-      var storage = labelValue('ສາງເບີກຈ່າຍ/ Storage:', d.storage, 'p-wide');
-      fields.appendChild(storage);
-      fields.appendChild(labelValue('ຊື່້ລູກຄ້າ/ Customer Name:', d.customer, 'p-wide'));
-      fields.appendChild(labelValue('ທີ່ຢູ່/ Adress:', d.address, 'p-wide'));
-      fields.appendChild(labelValue('ຮູບການຂົນສົ່ງ/ Transport Method:', d.transportMethod));
-      fields.appendChild(labelValue('ທະບຽນລົດ/ Vehicle No.', d.truck || d.plateNo));
-      fields.appendChild(labelValue('ຊືື່ຄົນຂັບ/ Driver Name:', d.driver, 'p-wide'));
-      paper.appendChild(fields);
+      placeLine(paper, 'ix-title', 'ໃບຈ່າຍນໍ້າມັນອອກສາງ', 339.0, 81.2);
+      placeLine(paper, 'ix-title', 'Stock Outbound', 339.0, 104.9);
+      placeLine(paper, 'ix-depot', d.origin || '', 91.0, 128.9);
+      placeLine(paper, 'ix-depot', d.destination || '', 91.0, 148.7);
 
-      var table = el('table', 'p-grid p-issue-table');
-      table.innerHTML = '<colgroup><col style="width:8%"><col style="width:29%"><col style="width:11%"><col style="width:10%"><col style="width:22%"><col style="width:20%"></colgroup>';
-      var head = el('thead');
-      var la = el('tr');
-      ['ລ/ດ', 'ຊື່ວັດຖຸສິິນຄ້າ', 'ຈໍານວນ', 'ຫົວໜ່ວຍ', 'ລາຄາ ບໍ່ມີ ອມພ', 'ລວມເປັນເງີນ'].forEach(function (x) { var th = el('th', null, x); la.appendChild(th); });
-      head.appendChild(la);
-      var en = el('tr');
-      ['Sr', 'Description', 'Qty', 'Unit', 'Price W/o VAT', 'Amount'].forEach(function (x) { en.appendChild(el('th', null, x)); });
-      head.appendChild(en); table.appendChild(head);
-      var body = el('tbody');
-      d.lines = d.lines.slice(0, 2);
-      while (d.lines.length < 2) d.lines.push({ product: ISSUE_PRODUCTS[d.lines.length].name, qty: '', price: '' });
-      d.lines.forEach(function (line, i) {
-        var tr = el('tr');
-        tr.appendChild(el('td', 'p-center', String(i + 1)));
-        tr.appendChild(el('td', null, line.product || ''));
-        tr.appendChild(el('td', 'p-right', line.qty ? fmt(num(line.qty)) : ''));
-        tr.appendChild(el('td', 'p-center', ISSUE_PRODUCTS[i].unit));
-        tr.appendChild(el('td', 'p-right', line.price ? fmt(num(line.price)) : ''));
+      // Grey entry boxes from the original worksheet (exact rectangles).
+      fillBox(paper, 423.8, 129.1, 58.0, 39.8);
+      placeLine(paper, null, 'ເລກທີ/Doc No', 338.0, 129.1);
+      placeLine(paper, 'ix-r', d.docNo || '', 423.8, 129.1, 56.3);
+      placeLine(paper, null, 'ວັນທີ/ Date', 338.0, 148.9);
+      placeLine(paper, 'ix-r', d.date || '', 423.8, 148.9, 56.3);
+
+      fillBox(paper, 127.0, 182.3, 76.2, 13.7);
+      placeLine(paper, null, 'Sale Order No.:', 52.6, 182.3);
+      placeLine(paper, 'ix-c', d.saleOrderNo || '', 127.0, 182.3, 76.2);
+      placeLine(paper, null, 'ວັນໝົດກໍານົດ/ Expired Date:', 338.0, 182.3);
+      fillBox(paper, 481.7, 182.3, 59.1, 13.7);
+      placeLine(paper, 'ix-c', d.expiredDate || '', 481.7, 182.3, 59.1);
+
+      placeLine(paper, null, 'ສາງເບີກຈ່າຍ/ Storage:', 52.6, 195.9);
+      placeLine(paper, null, d.storage || '', 166.6, 195.9);
+      placeLine(paper, null, 'ຊື່້ລູກຄ້າ/ Customer Name:', 52.6, 209.4);
+      placeLine(paper, null, d.customer || '', 166.6, 209.4);
+      placeLine(paper, null, 'ທີ່ຢູ່/ Adress:', 52.6, 223.0);
+      placeLine(paper, null, d.address || '', 110.0, 223.0);
+      placeLine(paper, null, 'ຮູບການຂົນສົ່ງ/ Transport Method:', 52.6, 236.6);
+      fillBox(paper, 203.1, 236.6, 38.1, 13.6);
+      placeLine(paper, 'ix-c', d.transportMethod || '', 203.1, 236.6, 38.1);
+      placeLine(paper, null, 'ທະບຽນລົດ/ Vehicle No.', 338.0, 236.6);
+      fillBox(paper, 423.8, 236.6, 117.0, 13.6);
+      placeLine(paper, 'ix-c', d.truck || '', 423.8, 236.6, 117.0);
+      placeLine(paper, null, 'ຊື່ຄົນຂັບ/ Driver Name:', 52.6, 250.1);
+      fillBox(paper, 165.1, 250.1, 76.1, 13.7);
+      placeLine(paper, 'ix-c', d.driver || '', 165.1, 250.1, 76.1);
+
+      // Table headings (no heavy borders on the original Stock Outbound sheet).
+      placeLine(paper, null, 'ລ/ດ', 52.6, 277.2);
+      placeLine(paper, null, 'ຊື່ວັດຖຸສິນຄ້າ', 128.7, 277.2);
+      placeLine(paper, null, 'ຈໍານວນ', 242.8, 277.2);
+      placeLine(paper, null, 'ຫົວໜ່ວຍ', 280.9, 277.2);
+      placeLine(paper, null, 'ລາຄາ ບໍ່ມີ ອມພ', 338.1, 277.2);
+      placeLine(paper, 'ix-c', 'ລວມເປັນເງີນ', 423.8, 277.2, 117.0);
+      placeLine(paper, null, 'Sr', 52.6, 290.8);
+      placeLine(paper, null, 'Description', 128.7, 290.8);
+      placeLine(paper, null, 'Qty', 242.8, 290.8);
+      placeLine(paper, null, 'Unit', 280.9, 290.8);
+      placeLine(paper, null, 'Price W/o VAT', 338.1, 290.8);
+      placeLine(paper, 'ix-c', 'Amount', 423.8, 290.8, 117.0);
+
+      // Two product rows. Product description and unit are real document values (saved records can change them).
+      var lines = d.lines;
+      while (lines.length < 2) lines.push({ product: ISSUE_PRODUCTS[lines.length].name, qty: '', price: '', unit: ISSUE_PRODUCTS[lines.length].unit });
+      var rows = lines.slice(0, 2);
+      d.lines = rows;
+      rows.forEach(function (line, i) {
+        var defaults = ISSUE_PRODUCTS[i] || ISSUE_PRODUCTS[0];
+        if (!line.product) line.product = defaults.name;
+        if (!line.unit) line.unit = defaults.unit;
+        var y = 304.4 + i * 13.5;
+        fillBox(paper, 203.1, y, 76.2, 13.6);
+        fillBox(paper, 336.4, y, 204.4, 13.6);
         var q = num(line.qty), p = num(line.price);
-        tr.appendChild(el('td', 'p-right', q !== null && p !== null ? fmt(q * p) : ''));
-        body.appendChild(tr);
+        placeLine(paper, null, String(i + 1), 68.2, y);
+        placeLine(paper, null, line.product, 90.5, y);
+        placeLine(paper, null, line.unit, 280.8, y);
+        placeLine(paper, 'ix-r', q === null ? '' : fmt(q), 203.1, y, 62.8);
+        placeLine(paper, 'ix-r', p === null ? '' : fmt(p), 338.0, y, 72.5);
+        placeLine(paper, 'ix-r', q !== null && p !== null ? fmt(q * p) : '', 423.8, y, 103.6);
       });
-      table.appendChild(body); paper.appendChild(table);
 
+      // Totals: five caption lines, three grey value boxes, exactly as Sheet1.pdf.
       var totals = issueTotals(d);
-      var sums = el('div', 'p-totals');
-      function sumRow(label, value, strong) {
-        var row = el('div', 'p-total-row' + (strong ? ' p-grand' : ''));
-        row.appendChild(el('div', 'p-total-label', label));
-        row.appendChild(el('div', 'p-total-value', value === null ? '' : fmt(value)));
-        sums.appendChild(row);
-      }
-      sumRow('ລວມມູນຄ່າຂາຍບໍ່ມີອາກອນ', totals.subtotal, false);
-      sumRow('Total Amount W/O VAT', null, false);
-      sumRow('ອາກອນມູນຄ່າເພີ່ມ VAT (' + (num(d.vatRate) === null ? '—' : fmt(num(d.vatRate)) + '%') + ')', totals.vat, false);
-      sumRow('ລວມມູນຄ່າຂາຍທັງໝົດ', totals.total, true);
-      sumRow('Total Amount Include VAT', null, true);
-      paper.appendChild(sums);
+      var rate = num(d.vatRate);
+      fillBox(paper, 423.8, 345.1, 117.0, 13.6);
+      placeLine(paper, null, 'ລວມມູນຄ່າຂາຍບໍ່ມີອາກອນ', 280.8, 345.1);
+      placeLine(paper, 'ix-r', totals.subtotal === null ? '' : fmt(totals.subtotal), 423.8, 345.1, 103.6);
+      placeLine(paper, null, 'Total Amount W/O VAT', 280.8, 358.6);
+      placeLine(paper, null, 'ອາກອນມູນຄ່າເພີ່ມ VAT (' + (rate === null ? '—' : fmt(rate)) + '%)', 280.8, 372.2);
+      fillBox(paper, 423.8, 372.2, 117.0, 13.7);
+      placeLine(paper, 'ix-r', totals.vat === null ? '' : fmt(totals.vat), 423.8, 372.2, 103.6);
+      placeLine(paper, null, 'ລວມມູນຄ່າຂາຍທັງໝົດ', 280.8, 385.7);
+      placeLine(paper, null, 'Total Amount Include VAT', 280.8, 399.3);
+      fillBox(paper, 423.8, 399.3, 117.0, 13.7);
+      placeLine(paper, 'ix-r', totals.total === null ? '' : fmt(totals.total), 423.8, 399.3, 103.6);
 
-      var foot = el('div', 'p-foot-fields');
-      var words = labelValue('ຈໍານວນເງີນເປັນຕົວໜັງສື:', totals.total !== null ? d.amountWords : '');
-      words.classList.add('p-wide'); foot.appendChild(words);
-      foot.appendChild(labelValue('API:', d.api));
-      foot.appendChild(labelValue('Seal ID:', d.sealNo));
-      foot.appendChild(labelValue('ວັນທີ:', d.issueDate));
-      paper.appendChild(foot);
+      // Amount in words and lower fields.
+      fillBox(paper, 165.1, 426.4, 375.7, 13.7);
+      placeLine(paper, null, 'ຈໍານວນເງິນເປັນຕົວໜັງສື:', 52.6, 426.4);
+      placeLine(paper, null, d.amountWords || '', 167.5, 426.4);
+      placeLine(paper, null, 'API:', 52.5, 440.0);
+      placeLine(paper, null, d.api || '', 74.0, 440.0);
+      placeLine(paper, null, 'Seal ID:', 52.5, 453.5);
+      placeLine(paper, null, d.sealNo || '', 86.0, 453.5);
+      placeLine(paper, null, 'ວັນທີ:', 107.4, 467.1);
+      fillBox(paper, 127.0, 467.1, 76.2, 13.7);
+      placeLine(paper, 'ix-c', d.issueDate || '', 127.0, 467.1, 76.2);
 
-      var signs = el('div', 'p-signatures');
-      var signaturePairs = [
-        ['ຜູ້ຮັບ', 'Customer'], ['ຜູ້ຂົນສົ່ງ', 'Driver'],
-        ['ຜູ້ອະນຸມັດ', 'Approval'], ['ຜູ້ອອກບີນ', 'Bill Issued']
-      ];
-      var lineRow = el('div', 'p-sign-row');
-      signaturePairs.forEach(function () { lineRow.appendChild(el('div', 'p-sign-line')); });
-      signs.appendChild(lineRow);
-      var laoSignRow = el('div', 'p-sign-row');
-      signaturePairs.forEach(function (pair) { laoSignRow.appendChild(el('div', null, pair[0])); });
-      signs.appendChild(laoSignRow);
-      var enSignRow = el('div', 'p-sign-row');
-      signaturePairs.forEach(function (pair) { enSignRow.appendChild(el('div', 'p-sign-en', pair[1])); });
-      signs.appendChild(enSignRow);
-      paper.appendChild(signs);
+      // Signature captions sit at the original coordinates (no drawn lines in the original).
+      [['ຜູ້ຮັບ', 'Customer', 108.3], ['ຜູ້ຂົນສົ່ງ', 'Driver', 222.5], ['ຜູ້ອະນຸມັດ', 'Approval', 308.2], ['ຜູ້ອອກບີນ', 'Bill Issued', 453.1]].forEach(function (s) {
+        placeLine(paper, 'ix-c ix-sign-la', s[0], s[2] - 55, 507.8, 110);
+        placeLine(paper, 'ix-c', s[1], s[2] - 55, 521.4, 110);
+      });
       return paper;
     }
+    // PVO Bill of Loading paper: absolute positions in PDF points taken from the Owner original
+    // renders/PVO-Bill-of-Loading-Sample.pdf. Signature block stays compact as in the original.
     function pvoPaper(d) {
       var paper = el('div', 'tnld-paper p-pvo-paper');
-      var logo = el('img', 'mi-paper-logo'); logo.src = 'assets/logos/pvoil-bol-mark.png'; logo.alt = 'PVOIL'; paper.appendChild(logo);
-      var company = el('div', 'p-company-block');
-      company.appendChild(el('div', 'p-company-lo', 'ບໍລິສັດເປໂຕຣຫວຽດ ນາມ ອອຍ ລາວ ຈໍາກັດ'));
-      company.appendChild(el('div', 'p-company-en', 'PETROVIETNAM OIL LAO COMPANY CO.,LTD'));
-      company.appendChild(el('div', 'p-company-address', "143 Sithane Road, vientiane capital, Lao People's Democratic Republic"));
-      company.appendChild(el('div', 'p-company-contact', 'Tel: (+856) 21-214142 Fax: (+856) 21-215605'));
-      paper.appendChild(company);
-      var top = el('div', 'p-pvo-top');
-      var depot = el('div', 'p-depot', 'ສາງນ້ຳມັນພີວິອອຍລາວ ປາກເຊ');
-      top.appendChild(depot);
-      top.appendChild(el('div', 'p-pksd', 'PKSD no.: ' + (d.pksdNo || '')));
-      top.appendChild(el('div', 'p-pvo-tel', 'Tel: 031-212730'));
-      var title = el('div', 'p-title-wrap'); title.appendChild(el('div', 'p-title', 'ໃບຈ່າຍນ້ຳມັນອອກສາງ')); title.appendChild(el('div', 'p-subtitle', 'Bill Of Loading'));
-      top.appendChild(title);
-      paper.appendChild(top);
+      var logo = el('img', 'pv-logo'); logo.src = 'assets/logos/pvoil-bol-logo.png'; logo.alt = 'PVOIL';
+      logo.style.left = '51.9pt'; logo.style.top = '95.7pt'; logo.style.width = '45.0pt'; logo.style.height = '48.7pt'; paper.appendChild(logo);
 
-      var fields = el('div', 'p-pvo-fields');
-      var fieldRow1 = el('div', 'p-pvo-data-row');
-      fieldRow1.appendChild(labelValue('ຊື່ລູກຄ້າ:', d.customer));
-      fieldRow1.appendChild(labelValue('ເລກທີ່ໃບສັ່ງ:', d.poNo));
-      fieldRow1.appendChild(labelValue('ວັນສົ່ງ:', d.deliveryDate || d.date));
-      fields.appendChild(fieldRow1);
-      var enRow1 = el('div', 'p-pvo-en-row');
-      ['Customer', 'PO No:', 'Delivery date:'].forEach(function (x) { enRow1.appendChild(el('div', null, x)); });
-      fields.appendChild(enRow1);
-      var fieldRow2 = el('div', 'p-pvo-data-row two');
-      fieldRow2.appendChild(labelValue('ຜູ້ຂົນສົ່ງ:', d.transporter || d.driver));
-      fieldRow2.appendChild(labelValue('ທະບຽນລົດ:', d.plateNo || d.truck));
-      fields.appendChild(fieldRow2);
-      var enRow2 = el('div', 'p-pvo-en-row two');
-      ['Transporter', 'Plate No'].forEach(function (x) { enRow2.appendChild(el('div', null, x)); });
-      fields.appendChild(enRow2);
-      paper.appendChild(fields);
+      pvText(paper, 'pv-lo', 'ບໍລິສັດເປໂຕຣຫວຽດ ນາມ ອອຍ ລາວ ຈໍາກັດ', 176.2, 80.1);
+      pvText(paper, 'pv-bold', 'PETROVIETNAM OIL LAO COMPANY CO.,LTD', 175.7, 98.3);
+      pvText(paper, null, "143 Sithane Road, vientiane capital, Lao People's Democratic Republic", 175.7, 110.8);
+      pvText(paper, null, 'Tel: (+856) 21-214142 Fax: (+856) 21-215605', 175.7, 123.3);
 
-      var table = el('table', 'p-grid p-pvo-table');
-      table.innerHTML = '<colgroup><col style="width:8%"><col style="width:36%"><col style="width:21%"><col style="width:16%"><col style="width:19%"></colgroup>';
-      var thead = el('thead'), trh = el('tr');
-      ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)'].forEach(function (x) { trh.appendChild(el('th', null, x)); });
-      thead.appendChild(trh); table.appendChild(thead);
+      pvText(paper, null, 'ສາງນ້ຳມັນພີວິອອຍລາວ ປາກເຊ', 51.5, 148.2);
+      pvText(paper, null, 'Tel: 031-212730', 51.5, 164.0);
+      pvText(paper, null, 'PKSD no.: ' + (d.pksdNo || ''), 402.1, 148.2);
+
+      pvText(paper, 'pv-title pv-ul', 'ໃບຈ່າຍນ້ຳມັນອອກສາງ', 251.2, 164.0);
+      pvText(paper, 'pv-title', 'Bill Of Loading', 260.0, 182.3);
+
+      // Labels of the six original boxes.
+      pvText(paper, null, 'ຊື່ລູກຄ້າ:', 51.5, 212.9);
+      pvText(paper, 'pv-small', 'Customer', 51.3, 228.7);
+      pvText(paper, null, 'ເລກທີ່ໃບສັ່ງ:', 289.8, 212.9);
+      pvText(paper, null, 'PO No:', 300.5, 228.7);
+      pvText(paper, null, 'ວັນສົ່ງ:', 423.0, 212.9);
+      pvText(paper, null, 'Delivery date:', 385.1, 228.7);
+      pvText(paper, null, 'ຜູ້ຂົນສົ່ງ:', 51.5, 241.1);
+      pvText(paper, 'pv-small', 'Transporter', 51.3, 256.9);
+      pvText(paper, null, 'ທະບຽນລົດ:', 291.7, 241.1);
+      pvText(paper, 'pv-small', 'Plate No', 302.8, 256.9);
+
+      // Outlined entry boxes at the original rectangles. Customer, Transporter, Plate No and Product print live.
+      pvInput(paper, null, d.customer || '', 105.8, 212.4, 145.5, 15.7);
+      pvInput(paper, null, d.poNo || '', 332.2, 212.4, 51.1, 15.7);
+      pvInput(paper, null, d.deliveryDate || d.date || '', 446.6, 212.4, 90.8, 15.7);
+      pvInput(paper, null, d.transporter || d.driver || '', 105.8, 240.6, 145.5, 15.7);
+      pvInput(paper, null, d.plateNo || d.truck || '', 332.2, 240.6, 205.2, 15.7);
+
+      // Five-column table exactly on the original grid lines (two product rows like the sample).
+      var table = el('table', 'pv-grid');
+      table.style.left = '25.3pt'; table.style.top = '281.7pt'; table.style.width = '512.5pt'; table.style.height = '67.9pt';
+      var cg = document.createElement('colgroup');
+      [24.4, 170.3, 112.2, 51.1, 154.5].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'pt'; cg.appendChild(c); });
+      table.appendChild(cg);
+      var thead = el('thead'), hr = el('tr');
+      ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)'].forEach(function (x) { hr.appendChild(el('th', null, x)); });
+      thead.appendChild(hr); table.appendChild(thead);
       var tbody = el('tbody');
-      var pvoLines = d.pvoLines.slice(0, 2);
-      while (pvoLines.length < 2) pvoLines.push({ product: '', qty: '', price: '' });
-      pvoLines.forEach(function (line, i) {
+      var rows = d.pvoLines.slice(0, 2);
+      while (rows.length < 2) rows.push({ product: '', qty: '', price: '' });
+      rows.forEach(function (line, i) {
         var tr = el('tr');
-        tr.appendChild(el('td', 'p-center', String(i + 1)));
-        tr.appendChild(el('td', null, line.product || ''));
-        tr.appendChild(el('td', 'p-right', line.qty ? fmt(num(line.qty)) : ''));
-        tr.appendChild(el('td', 'p-right', line.price ? fmt(num(line.price)) : ''));
+        tr.appendChild(el('td', 'pv-no', i === 0 ? '1' : ''));
+        tr.appendChild(el('td', 'pv-l pv-val', line.product || ''));
         var q = num(line.qty), p = num(line.price);
-        tr.appendChild(el('td', 'p-right', q !== null && p !== null ? fmt(q * p) : ''));
+        tr.appendChild(el('td', 'pv-r pv-val', q === null ? '' : fmt(q)));
+        tr.appendChild(el('td', 'pv-r pv-val', p === null ? '' : fmt(p)));
+        tr.appendChild(el('td', 'pv-r pv-val', q !== null && p !== null ? fmt(q * p) : ''));
         tbody.appendChild(tr);
       });
-      var total = pvoTotals(d).total;
       table.appendChild(tbody); paper.appendChild(table);
-      var grand = el('div', 'p-pvo-grand');
-      grand.appendChild(el('strong', null, 'ລວມທັງມົດ (Grand Total)'));
-      grand.appendChild(el('div', 'p-pvo-grand-value', total === null ? '' : fmt(total)));
-      paper.appendChild(grand);
+      var total = pvoTotals(d).total;
+      var gb = el('div', 'pv-grand-box', total === null ? '-' : fmt(total));
+      gb.style.left = '383.3pt'; gb.style.top = '349.6pt'; gb.style.width = '154.5pt'; gb.style.height = '23.1pt'; paper.appendChild(gb);
+      var gl = pvText(paper, null, 'ລວມທັງມົດ (Grand Total)', 100.0, 350.6);
+      gl.style.width = '277.9pt'; gl.style.textAlign = 'right'; gl.style.fontSize = '10.8pt';
 
-      var meterNames = el('div', 'p-meter-names');
-      ['ສາງນ້ຳມັນ', 'ລູກຄ້າ', 'ຂົນສົ່ງ'].forEach(function (x) { var line = el('div'); line.appendChild(el('span', 'p-meter-check')); line.appendChild(document.createTextNode(x)); meterNames.appendChild(line); });
-      paper.appendChild(meterNames);
-      var received = el('div', 'p-meter-reading');
-      received.appendChild(el('span', null, 'ຈຳນວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ:'));
-      received.appendChild(el('span', 'p-meter-value', d.meterLitres || ''));
-      received.appendChild(el('span', null, 'ລິດ(Liter)'));
-      paper.appendChild(received);
-      paper.appendChild(el('div', null, '(Meter Readding)'));
+      // Meter check boxes and reading.
+      [['ສາງນ້ຳມັນ', 372.8], ['ລູກຄ້າ', 385.3], ['ຂົນສົ່ງ', 397.8]].forEach(function (l) { pvText(paper, null, l[0], 51.5, l[1]); });
+      [[32.0, 376.2, 9.5, 6.6], [32.1, 386.7, 11.4, 6.0], [32.1, 398.8, 11.4, 6.4]].forEach(function (b) {
+        var c = el('div', 'pv-check'); c.style.left = b[0] + 'pt'; c.style.top = b[1] + 'pt'; c.style.width = b[2] + 'pt'; c.style.height = b[3] + 'pt'; paper.appendChild(c);
+      });
+      pvText(paper, null, 'ຈໍານວນນ້ຳມັນຕົວຈີ່ງທີ່ໄດ້ຮັບ:', 51.5, 410.2);
+      pvInput(paper, 'pv-num', d.meterLitres || '', 157.0, 409.6, 94.7, 16.3);
+      pvText(paper, null, 'ລິດ(Liter)', 253.0, 410.2);
+      pvText(paper, 'pv-small', '(Meter Readding)', 51.3, 426.0);
 
-      var signatures = el('div', 'p-pvo-sign');
-      var pvoSignPairs = [
-        ['ຫົວໜ້າສາງ', 'Depot Sup/Ass'], ['ຜູ້ຮັບ', 'Receiver'],
-        ['ຜູ້ຂົນສົ່ງ', 'Driver'], ['ບັນຊີສາງ', 'Account of Depot']
-      ];
-      function pvoSignRow(values) {
-        var row = el('div', 'p-pvo-sign-row');
-        values.forEach(function (value) { row.appendChild(el('div', null, value)); });
-        signatures.appendChild(row);
-      }
-      pvoSignRow(pvoSignPairs.map(function (pair) { return pair[0]; }));
-      pvoSignRow(pvoSignPairs.map(function (pair) { return pair[1]; }));
-      signatures.appendChild(el('div', 'p-pvo-sign-gap'));
-      pvoSignRow(['ເວລາ:………..', 'ເວລາ:………..', 'ເວລາ:………..', 'ເວລາ:………..']);
-      pvoSignRow(['Time:', 'Time:', 'Time:', 'Time:']);
-      pvoSignRow(['ວັນທີ:………..', 'ວັນທີ:………..', 'ວັນທີ:………..', 'ວັນທີ:………..']);
-      pvoSignRow(['Date:', 'Date:', 'Date:', 'Date:']);
-      signatures.appendChild(el('div', 'p-pvo-sign-gap'));
-      pvoSignRow(['ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ']);
-      pvoSignRow(['Signature and name', 'Signature and name', 'Signature and name', 'Signature and name']);
-      paper.appendChild(signatures);
-      var note = el('div', 'p-note');
-      note.appendChild(el('strong', null, 'ໝາຍເຫດ:'));
-      note.appendChild(document.createTextNode(' ' + PVO_NOTE));
-      paper.appendChild(note);
+      // Compact signature block: headings, captions and Time/Date/Signature rows at original spacing (12.5pt rhythm).
+      var cols = [51.5, 175.7, 333.9, 448.3];
+      var roles = [['ຫົວໜ້າສາງ', 'Depot Sup/Ass'], ['ຜູ້ຮັບ', 'Receiver'], ['ຜູ້ຂົນສົ່ງ', 'Driver'], ['ບັນຊີສາງ', 'Account of Depot']];
+      roles.forEach(function (r, i) { pvText(paper, 'pv-bold pv-ul', r[0], cols[i], 450.9); pvText(paper, 'pv-small', r[1], cols[i], 463.4); });
+      cols.forEach(function (x) { pvText(paper, null, 'ເວລາ:………..', x, 475.9); });
+      cols.forEach(function (x) { pvText(paper, null, 'Time:', x, 488.4); });
+      cols.forEach(function (x) { pvText(paper, null, 'ວັນທີ:………..', x, 500.9); });
+      cols.forEach(function (x) { pvText(paper, null, 'Date:', x, 513.4); });
+      cols.forEach(function (x) { pvText(paper, 'pv-ul', 'ເຊັນ ແລະ ຂຽນຊື່ແຈ້ງ', x, 525.8); });
+      cols.forEach(function (x) { pvText(paper, null, 'Signature and name', x, 538.3); });
+
+      pvText(paper, 'pv-ul', 'ໝາຍເຫດ:', 26.7, 613.2);
+      pvText(paper, null, PVO_NOTE, 107.5, 613.2);
       return paper;
     }
+    // Fit the exact 210mm sheet to narrow screens by zooming the whole sheet (print forces zoom 1).
+    function fitPaper() {
+      var w = paperSide.clientWidth;
+      if (!w) return;
+      var z = w >= 794 ? 1 : Math.max(0.3, (w - 2) / 794);
+      paperSide.style.setProperty('--tnld-paper-zoom', String(z));
+    }
+    global.addEventListener('resize', fitPaper);
     function renderPaper() {
       paperSide.textContent = '';
       var tools = el('div', 'mi-paper-tools');
@@ -479,6 +557,7 @@
       print.addEventListener('click', function () { global.print(); });
       tools.appendChild(print); paperSide.appendChild(tools);
       paperSide.appendChild(state.doc.type === 'issue' ? issuePaper(state.doc) : pvoPaper(state.doc));
+      fitPaper();
       if (state.totalSummary) {
         if (state.doc.type === 'issue') {
           var t = issueTotals(state.doc);
@@ -529,7 +608,6 @@
         editField(grid, 'API:', 'api');
         editField(grid, 'Seal ID:', 'sealNo');
         editField(grid, 'ວັນທີ:', 'issueDate');
-        field(grid, 'Product', 'product', d.lines[0].product, function (value) { d.lines[0].product=value; updateAliases(); });
       } else {
         editField(grid, 'PKSD no.:', 'pksdNo');
         editField(grid, 'ຊື່ລູກຄ້າ: / Customer', 'customer');
@@ -544,19 +622,19 @@
       var lines = el('div', 'mi-line-editor');
       var table = el('table');
       var thead = el('thead'), trh = el('tr');
-      (d.type === 'issue' ? ['Sr / Product', 'Qty', 'Unit', 'Price W/o VAT', 'Amount'] : ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)']).forEach(function (x) { trh.appendChild(el('th', null, x)); });
+      (d.type === 'issue' ? ['No', 'Product', 'Qty', 'Unit', 'Price W/o VAT', 'Amount'] : ['No', 'Products', 'Quantity(Litre)', 'Unit Price', 'Amount (Kip)']).forEach(function (x) { trh.appendChild(el('th', null, x)); });
       thead.appendChild(trh); table.appendChild(thead);
       var tbody = el('tbody');
       var activeLines = d.type === 'issue' ? d.lines : d.pvoLines;
       activeLines.forEach(function (line, i) {
         var tr = el('tr');
-        tr.appendChild(el('td', null, d.type === 'issue' ? (i + 1) + ' · ' + ISSUE_PRODUCTS[i].name : String(i + 1)));
-        if (d.type === 'pvo') {
-          var productCell = el('td');
-          var productInput = el('input'); productInput.id='mi-field-product'; productInput.value = line.product || '';
-          productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); renderPaper(); });
-          productCell.appendChild(productInput); tr.appendChild(productCell);
-        }
+        tr.appendChild(el('td', null, String(i + 1)));
+        // Product description is an editable value on BOTH documents (saved records can also set row 1).
+        var productCell = el('td');
+        var productInput = el('input'); if (i === 0) productInput.id = 'mi-field-product'; productInput.value = line.product || '';
+        productInput.setAttribute('aria-label', d.type === 'issue' ? 'Product ' + (i + 1) : 'Product ' + (i + 1));
+        productInput.addEventListener('input', function () { line.product = productInput.value; updateAliases(); renderPaper(); });
+        productCell.appendChild(productInput); tr.appendChild(productCell);
         var qtyCell = el('td'), qtyInput = el('input'); qtyInput.inputMode = 'decimal'; qtyInput.value = line.qty || '';
         qtyInput.addEventListener('input', function () { line.qty = qtyInput.value; updateAliases(); renderPaper(); });
         qtyCell.appendChild(qtyInput); tr.appendChild(qtyCell);
@@ -569,7 +647,8 @@
         tbody.appendChild(tr);
       });
       table.appendChild(tbody); lines.appendChild(table); form.appendChild(lines);
-      if (d.type === 'pvo') {
+      // The PVO original has exactly two product rows; only offer more lines while a blank row remains.
+      if (d.type === 'pvo' && d.pvoLines.length < 2) {
         var add = el('button', 'mi-action', '+ Add product line'); add.type = 'button';
         add.addEventListener('click', function () { d.pvoLines.push({ product: '', qty: '', price: '' }); drawForm(); renderPaper(); });
         form.appendChild(add);
