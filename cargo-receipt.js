@@ -176,7 +176,7 @@
       ,'.cargo-receipt .cr-paper{zoom:var(--cr-zoom,1)}'
       ,'@media(max-width:1140px){.cargo-receipt .cr-layout{grid-template-columns:1fr}.cargo-receipt .cr-form{order:2}.cargo-receipt .tnld-paper{order:1}}'
       ,'.cargo-receipt .cr-in{font:inherit;color:inherit;background:transparent;border:0!important;border-radius:0!important;outline:0;padding:0!important;margin:0!important;box-shadow:none!important;min-width:0;width:auto;height:auto;line-height:inherit;appearance:none;-webkit-appearance:none;text-align:inherit}'
-      ,'.cargo-receipt .cr-in:focus{background:#fffbe6;box-shadow:0 0 0 1px #0f766e!important}'
+      ,'.cargo-receipt .cr-in:focus{background:transparent;box-shadow:0 0 0 1px #64748b!important}'
       ,'.cargo-receipt .cr-meta-row{display:block}.cargo-receipt .cr-meta .cr-in{width:auto;min-width:22mm;max-width:80mm;text-align:left;field-sizing:content}'
       ,'.cargo-receipt .cr-paper .cr-num .cr-in{width:100%;text-align:right}'
       ,'.cargo-receipt .cr-po .cr-in{width:auto;min-width:30mm;max-width:80mm;field-sizing:content}.cargo-receipt .cr-po .cr-in.cr-in-date{min-width:18mm;max-width:60mm}'
@@ -207,8 +207,8 @@
       ,'.cargo-receipt[data-cargo-variant] .cr-title{font-size:12pt!important;line-height:14pt!important;margin:5mm 0 2.25mm!important;font-weight:700!important;box-sizing:border-box;padding-left:13.6mm!important;text-underline-offset:4px!important}'
       ,'.cargo-receipt[data-cargo-variant] .cr-intro{font-size:12pt!important;line-height:19.2pt!important;margin:0 0 2mm 23mm!important;width:156mm;max-width:100%;padding:0!important;text-indent:12.3mm!important;text-align:left!important}'
       ,'.cargo-receipt[data-cargo-variant] .cr-lead{font-size:12pt!important;line-height:16.1pt!important;text-indent:22.4mm!important;margin:-.45mm 0 1mm!important}'
-      ,'.cargo-receipt[data-cargo-variant] .cr-in{color:#000!important;caret-color:#000;background-color:rgba(255,196,0,.20)!important;border-radius:2px!important}'
-      ,'.cargo-receipt[data-cargo-variant] .cr-in:focus{background-color:rgba(255,180,0,.38)!important;box-shadow:0 0 0 1px #b45309!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-in{color:#000!important;caret-color:#000;background-color:transparent!important;border-radius:0!important}'
+      ,'.cargo-receipt[data-cargo-variant] .cr-in:focus{background-color:transparent!important;box-shadow:0 0 0 1px #64748b!important}'
       ,'.cargo-receipt[data-cargo-variant] .cr-product-name .cr-in{background-color:transparent!important;border-radius:0!important}'
       ,'.cargo-receipt[data-cargo-variant] .cr-mirror-wrap{position:relative;display:inline-block}'
       ,'.cargo-receipt[data-cargo-variant] .cr-mirror{position:absolute;left:0;top:0;white-space:pre;pointer-events:none;z-index:1}'
@@ -283,6 +283,8 @@
       ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-po{margin-top:4.3mm!important;margin-left:35.7mm!important}'
       ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-closing{margin-top:3.9mm!important}'
       ,'.cargo-receipt[data-cargo-variant="BSRC"] .cr-paper .cr-depot{margin-top:4mm!important}'
+      // Print guard: plain paper, no highlight, one A4 portrait sheet; values print solid black once.
+      ,'@media print{html,body{background:#fff!important}.cargo-receipt[data-cargo-variant] .cr-paper{min-height:276.2mm!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important;break-inside:avoid;page-break-inside:avoid}.cargo-receipt[data-cargo-variant] .cr-layout,.cargo-receipt[data-cargo-variant] .tnld-paper{display:block!important;overflow:visible!important}.cargo-receipt[data-cargo-variant] .cr-form,.cargo-receipt[data-cargo-variant] .cr-toolbar{display:none!important}.cargo-receipt[data-cargo-variant] .cr-in,.cargo-receipt[data-cargo-variant] .cr-in:focus{background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline:0!important;color:#000!important;-webkit-text-fill-color:#000!important;caret-color:transparent!important}.cargo-receipt[data-cargo-variant] .cr-mirror-wrap .cr-in{visibility:hidden!important}.cargo-receipt[data-cargo-variant] .cr-mirror{display:inline!important;visibility:visible!important;color:#000!important}}'
     ].join('\n');
     document.head.appendChild(css);
     if (!printHooksDone) {
